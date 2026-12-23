@@ -3,6 +3,7 @@ let vi=localStorage.htLang==='vi',online=false
 const t=(a,b)=>vi?b:a,icon=(path,n=19)=>`<svg aria-hidden="true" width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`
 const arrow=icon('M4 12h16m-7-7 7 7-7 7'),doc='M5 2h9l5 5v15H5zM14 2v6h5M9 12h6M9 16h5',world='M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M2 12h20M12 2Q3 12 12 22Q21 12 12 2',shield='M12 2 3 6v5q0 7 9 11 9-4 9-11V6zM8 12l3 3 5-6',people='M15 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M3 21v-2q0-4 8-4t8 4v2M18 5q5 3 0 6m2 4q3 1 3 5',factory='M2 22V9l7 4V9l6 4 1-10h4l2 19zM6 17v1m5-1v1m5-1v1',search='M16 16l6 6M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M6 10h2l2-4 2 8 2-4',chart='M4 20h16M6 16v-5m6 5V5m6 11V8'
 const tag=s=>'<div class="eyebrow">'+s+'</div>'
+let metrics={years:17,plus:true,staff:55,sites:3}
 let services
 function render(){
 document.documentElement.lang=vi?'vi':'en'
@@ -25,8 +26,15 @@ $('#sample').innerHTML='<div>'+tag(t('Sample CAPA review • Fictional case','R�
 [t('01   Check the evidence','01   Kiểm tra bằng chứng'),t('A missing signature alone cannot establish whether a review occurred. Compare each record with timestamps and handover logs. Assess any decisions made using those records.','Thiếu chữ ký chưa đủ để kết luận bước kiểm tra bị bỏ qua. Đối chiếu thời điểm ghi nhận và nhật ký bàn giao. Đánh giá ảnh hưởng đến các quyết định dựa trên hồ sơ này.')],
 [t('02   Revisit the cause','02   Xem lại nguyên nhân'),t('Compare shifts, form versions and assignments across all 20 forms. If handover responsibility was unclear, assign a reviewer and a backup for each shift.','So sánh ca làm việc, phiên bản và phân công trên 20 biểu mẫu. Nếu trách nhiệm giao ca chưa rõ, chỉ định người kiểm tra và người thay thế cho từng ca.')],
 [t('03   Verify effectiveness','03   Đánh giá hiệu lực'),t('Example plan for this case only. QA reviews every form across shifts for four weeks, targeting zero omissions. Reopen the investigation for any recurrence and extend monitoring if a shift is underrepresented.','Ví dụ cho tình huống này. Trong bốn tuần, QA xem tất cả biểu mẫu của mọi ca, mục tiêu không thiếu chữ ký. Điều tra lại nếu tái diễn và kéo dài theo dõi nếu chưa đủ ca đại diện.')]].map(([a,b],i)=>'<details '+(i?'':'open')+'><summary>'+a+'</summary><p>'+b+'</p></details>').join('')+'</div>'
-$('#about').innerHTML='<div>'+tag(t('Your consultant','Chuyên gia tư vấn'))+'<h2>Henry H. Truong</h2></div><div><p>'+t('My work has taken me from QC chemistry to quality leadership in the US and Asia. I have managed a QC team of up to 55 and overseen quality across three manufacturing sites.','Từ chuyên viên kiểm nghiệm hóa lý đến quản lý chất lượng, tôi đã làm việc tại Mỹ và châu Á. Tôi từng quản lý đội ngũ QC đến 55 người và phụ trách chất lượng tại ba nhà máy.')+'</p><p>'+t('For a standard CAPA review, I annotate one draft of up to ten pages by section and priority. We then spend 30 minutes discussing revisions. Your team retains approval authority.','Với gói CAPA tiêu chuẩn, tôi nhận xét một dự thảo tối đa 10 trang theo từng mục và mức ưu tiên, sau đó trao đổi 30 phút về cách chỉnh sửa. Quyền phê duyệt thuộc đơn vị của bạn.')+'</p></div>'
+const career=[
+[t('Leading across functions','Quản lý liên phòng ban'),t('I led QA, QC, chemistry and microbiology teams. I worked with manufacturing, engineering and supplier quality teams to coordinate technical transfers, validation and engineering changes.','Tôi phụ trách các nhóm QA, QC, hóa lý và vi sinh. Tôi cùng các bộ phận sản xuất, kỹ thuật và chất lượng nhà cung cấp thực hiện chuyển giao kỹ thuật, thẩm định và kiểm soát thay đổi kỹ thuật.')],
+[t('30+ improvement projects','Hơn 30 dự án cải tiến'),t('I led cross-functional projects that used Lean methods to improve first-pass yield, shorten turnaround times and reduce the cost of poor quality.','Tôi chủ trì các dự án cải tiến liên phòng ban, áp dụng phương pháp Lean để tăng tỷ lệ đạt ngay lần đầu, rút ngắn thời gian xử lý và giảm chi phí do sai lỗi.')],
+[t('Laboratory systems and audits','Hệ thống phòng kiểm nghiệm và đánh giá'),t('I designed and implemented a laboratory quality system aligned with ISO/IEC 17025. I also led teams through FDA inspections and ISO 13485 and MDSAP audits, including multiple cycles without major findings.','Tôi xây dựng và triển khai hệ thống quản lý chất lượng phòng kiểm nghiệm theo ISO/IEC 17025. Tôi cũng dẫn dắt đội ngũ trong các kỳ thanh tra FDA và đánh giá ISO 13485, MDSAP, với nhiều kỳ không ghi nhận điểm không phù hợp nghiêm trọng.')],
+[t('40% fewer supply chain deviations','Giảm 40% số sai lệch trong chuỗi cung ứng'),t('I managed supplier qualification, audits and corrective action requests for critical materials. By investigating recurring issues with suppliers and production teams, we reduced supply chain deviations by 40%.','Tôi phụ trách đánh giá năng lực, đánh giá tại chỗ và yêu cầu hành động khắc phục đối với nhà cung cấp nguyên liệu trọng yếu. Qua điều tra các vấn đề tái diễn cùng nhà cung cấp và đội ngũ sản xuất, chúng tôi đã giảm 40% số sai lệch trong chuỗi cung ứng.')]]
+$('#about').innerHTML=tag(t('About me','Về tôi'))+'<h2>Henry H. Truong</h2><p class="bio" id="bio"></p><div class="career">'+career.map(([a,b])=>'<article><h3>'+a+'</h3><p>'+b+'</p></article>').join('')+'</div><button class="primary quote">'+t('Discuss your project','Trao đổi về dự án')+arrow+'</button>'
+showProfile()
 $('#contact').innerHTML=tag(t('Get in touch','Liên hệ'))+'<h2>'+t('What does your team need?','Đội ngũ của bạn cần hỗ trợ gì?')+'</h2><button class="primary quote">'+cta+arrow+'</button><a href="mailto:'+mail+'">'+mail+'</a>'
+$('#contact').innerHTML+='<a class="adminlink" href="/admin/">'+t('Admin portal','Trang quản trị')+'</a>'
 document.querySelectorAll('.quote').forEach(b=>b.onclick=()=>openQuote(+b.dataset.i||0));highlight()
 }
 const box=$('dialog')
@@ -51,3 +59,19 @@ $('header').addEventListener('click',e=>{if(!e.target.closest('#menu')){$('nav')
 function highlight(){let id='home';for(let s of ['services','sample','about'])if($('#'+s).getBoundingClientRect().top<=innerHeight*.45)id=s;document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+id))}
 window.addEventListener('scroll',highlight,{passive:true});render()
 fetch('/api/inquiries',{cache:'no-store'}).then(r=>r.json()).then(x=>online=x.ready===true).catch(()=>{})
+
+function showProfile(){
+ const {years,staff,sites,plus}=metrics,y=years+(plus?'+':'')
+ const labels=document.querySelectorAll('#facts strong')
+ ;[y,staff,sites].forEach((v,i)=>labels[i].textContent=v)
+ $('#bio').textContent=t(
+  'I have '+y+' years of experience in quality, manufacturing and engineering in the US and Asia. My work spans pharmaceuticals, medical devices and combination products regulated by the FDA. I have led a QC team of up to '+staff+' and overseen quality across '+sites+' manufacturing '+(sites===1?'site.':'sites.'),
+  'Tôi có '+(plus?'hơn ':'')+years+' năm kinh nghiệm trong lĩnh vực chất lượng, sản xuất và kỹ thuật tại Mỹ và châu Á. Tôi làm việc với dược phẩm, thiết bị y tế và sản phẩm kết hợp thuộc phạm vi quản lý của FDA. Tôi từng quản lý đội ngũ QC lên đến '+staff+' người và phụ trách chất lượng tại '+sites+' nhà máy.')
+}
+async function syncProfile(){
+ try{const r=await fetch('/api/profile',{cache:'no-store'});if(!r.ok)return
+ const v=await r.json()
+ if([v.years,v.staff,v.sites].every(Number.isInteger)&&typeof v.plus==='boolean'){metrics=v;showProfile()}}catch{}
+}
+syncProfile()
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncProfile()})
