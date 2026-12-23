@@ -17,7 +17,7 @@ export async function profile(request,env){
  if(request.headers.get('origin')!==origin)return reply(403)
  const authorization=request.headers.get('authorization')||''
  if(!authorization.startsWith('Bearer '))return reply(401)
- const user=await fetch(url+'/auth/v1/user',{headers:{apikey:pub,authorization},redirect:'error'})
+ const user=await fetch(url+'/auth/v1/user',{headers:{apikey:pub,authorization},redirect:'manual'})
  if(!user.ok)return reply(401)
  if((await user.json()).id!==owner)return reply(403)
  if(request.method==='PUT'){
@@ -31,7 +31,7 @@ export async function profile(request,env){
  const endpoint=url+'/rest/v1/ht_profile'
  const readUrl=endpoint+'?id=eq.1&select=years,plus,staff,sites,revision'+filter
  const send=(target,verb,payload,prefer)=>fetch(target,{
-   method:verb,redirect:'error',headers:{...headers,'Cache-Control':'no-cache',Prefer:prefer},
+   method:verb,redirect:'manual',headers:{...headers,'Cache-Control':'no-cache',Prefer:prefer},
    ...(payload===undefined?{}:{body:payload})
  })
  const read=()=>send(readUrl,method,body,'return=representation')
@@ -68,3 +68,4 @@ export async function profile(request,env){
  return reply(200,{years,plus,staff,sites,revision})
  }catch{return fail(stage)}
 }
+

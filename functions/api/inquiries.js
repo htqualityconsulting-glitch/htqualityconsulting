@@ -16,7 +16,8 @@ export async function onRequest({env,request:r}){
  if(!d||d.website||d.consent!=='on'||!valid(d.client,90)||!valid(d.message,1200)||!valid(d.email,200)||!/^\S+@[^@\s]+\.[^@\s]+$/.test(d.email)||!['vi','en'].includes(d.lang)||typeof d.service!=='string'||!/^[0-5]$/.test(d.service))return fail(400)
  const row={client:d.client.trim(),email:d.email.trim(),message:d.message.trim(),language:d.lang,service:['CAPA','OOS/OOT','SOP','FMEA','Audit','Training'][d.service],consent:true}
  try{
- const result=await fetch(url+'/rest/v1/ht_inquiries',{method:'POST',headers:{...headers,Prefer:'return=minimal'},body:JSON.stringify(row),redirect:'error'})
+ const result=await fetch(url+'/rest/v1/ht_inquiries',{method:'POST',headers:{...headers,Prefer:'return=minimal'},body:JSON.stringify(row),redirect:'manual'})
  return result.status===201?json({saved:true},201):fail(502)
  }catch{return fail(502)}
 }
+
