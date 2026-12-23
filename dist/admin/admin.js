@@ -21,10 +21,15 @@ el('undo').onclick=()=>{fill();show('')}
 el('edit').oninput=()=>{preview();show('')}
 async function api(method,auth,body){
  const r=await fetch('/api/admin',{method,cache:'no-store',headers:{'Content-Type':'application/json',...(auth?{Authorization:'Bearer '+auth}:{})},body:body?JSON.stringify(body):undefined})
- if(!r.ok)throw Error(String(r.status))
+ if(!r.ok){
+  const data=await r.json().catch(()=>({}))
+  if(Array.isArray(data.fields))throw Error(t('Cần kiểm tra cấu hình: ','Check configuration: ')+data.fields.join(', '))
+  throw Error(String(r.status))
+ }
  return r.json()
 }
 function fail(e){
+ if(/^(Cần kiểm tra cấu hình|Check configuration)/.test(e.message)){show(e.message,true);return}
  const msg={'401':t('Sai thông tin đăng nhập hoặc phiên đã hết hạn.','Invalid credentials or expired session.'),'403':t('Tài khoản không có quyền quản trị.','Administrator access required.'),'409':t('Dữ liệu đã thay đổi. Tải lại và đăng nhập để xem bản mới.','Profile changed elsewhere. Reload and sign in again.'),'502':t('Kiểm tra bảng ht_profile và kết nối Supabase.','Check ht_profile and the Supabase connection.'),'503':t('Kiểm tra biến môi trường của Worker theo README.','Check Worker variables in the README.'),'429':t('Quá nhiều lần thử. Vui lòng thử lại sau.','Too many attempts. Try later.')}
  if(['401','403'].includes(e.message)){token='';paint()}
  show(msg[e.message]||t('Chưa thể kết nối. Kiểm tra Worker và đường truyền.','Connection failed. Check Worker settings and network.'),true)

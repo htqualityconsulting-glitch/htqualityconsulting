@@ -1,15 +1,13 @@
+import {bindings} from './bindings.mjs'
 const reply=(status,data={})=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}})
 const integer=(x,max)=>Number.isInteger(x)&&x>=1&&x<=max
 export async function profile(request,env){
- const url=(env.SUPABASE_URL||'').trim().replace(/\/$/,'')
- const key=(env.SUPABASE_SECRET_KEY||'').trim()
- const pub=(env.SUPABASE_PUBLISHABLE_KEY||'').trim()
- const owner=(env.ADMIN_USER_ID||'').trim().toLowerCase()
+ const {url,pub,owner,headers,issues,adminIssues}=bindings(env)
  const {pathname,origin}=new URL(request.url)
  const admin=pathname==='/api/admin'
- if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url)||!key.startsWith('sb_secret_'))return reply(503)
+ const fields=admin?adminIssues:issues
+ if(fields.length)return reply(503,{fields})
  if(!admin&&request.method!=='GET')return reply(405)
- if(admin&&(!pub.startsWith('sb_publishable_')||!owner))return reply(503)
  if(admin&&request.method==='GET')return reply(200,{url,pub})
  let method='GET',body,filter=''
  try{
@@ -28,8 +26,8 @@ export async function profile(request,env){
  method='PATCH';filter='&revision=eq.'+d.revision
  body=JSON.stringify({years:d.years,plus:d.plus,staff:d.staff,sites:d.sites,revision:d.revision+1})
  }}
- const db=await fetch(url+'/rest/v1/ht_profile?id=eq.1&select=years,plus,staff,sites,revision'+filter,{method,body,headers:{apikey:key,'Content-Type':'application/json',Prefer:'return=representation'},redirect:'error',cache:'no-store'})
- if(!db.ok)return reply(502)
+ const db=await fetch(url+'/rest/v1/ht_profile?id=eq.1&select=years,plus,staff,sites,revision'+filter,{method,body,headers:{...headers,Prefer:'return=representation'},redirect:'error',cache:'no-store'})
+ if(!db.ok)return reply(502,{fields:[db.status===401?'SUPABASE_SECRET_KEY':'ht_profile']})
  const [row]=await db.json()
  return row?reply(200,row):reply(method==='PATCH'?409:502)
  }catch{return reply(502)}

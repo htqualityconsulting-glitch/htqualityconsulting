@@ -1,8 +1,8 @@
+import {bindings} from '../../bindings.mjs'
 const json=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}})
 export async function onRequest({env,request:r}){
- const url=(env.SUPABASE_URL||'').trim().replace(/\/$/,'')
- const key=(env.SUPABASE_SECRET_KEY||'').trim()
- const ready=/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url)&&key.startsWith('sb_secret_')
+ const {url,headers,issues}=bindings(env)
+ const ready=!issues.length
  if(r.method==='GET')return json({ready})
  const fail=code=>json({saved:false},code)
  if(r.method!=='POST')return fail(405)
@@ -16,7 +16,7 @@ export async function onRequest({env,request:r}){
  if(!d||d.website||d.consent!=='on'||!valid(d.client,90)||!valid(d.message,1200)||!valid(d.email,200)||!/^\S+@[^@\s]+\.[^@\s]+$/.test(d.email)||!['vi','en'].includes(d.lang)||typeof d.service!=='string'||!/^[0-5]$/.test(d.service))return fail(400)
  const row={client:d.client.trim(),email:d.email.trim(),message:d.message.trim(),language:d.lang,service:['CAPA','OOS/OOT','SOP','FMEA','Audit','Training'][d.service],consent:true}
  try{
- const result=await fetch(url+'/rest/v1/ht_inquiries',{method:'POST',headers:{apikey:key,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(row),redirect:'error'})
+ const result=await fetch(url+'/rest/v1/ht_inquiries',{method:'POST',headers:{...headers,Prefer:'return=minimal'},body:JSON.stringify(row),redirect:'error'})
  return result.status===201?json({saved:true},201):fail(502)
  }catch{return fail(502)}
 }
