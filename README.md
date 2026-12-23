@@ -1,22 +1,32 @@
-# HT Quality Consulting 4.2
+# HT Quality Consulting V6 | Combined V5 and V6 upgrade
 
-## Upgrade from 4.0 or 4.1
+## Install over V4.2
 
-1. Back up the existing Supabase project and keep the previous Worker revision handy. In the same project, run only supabase/04-calendar.sql in SQL Editor. Look for “HT calendar ready”. Earlier installations need the V4 tables first. See V4-setup.md for the original setup.
-2. Deploy this folder from the root of the existing Cloudflare Worker repository, including dist/admin, static assets, all root modules and wrangler.jsonc. Use the existing Git integration or run npx wrangler deploy from the extracted directory. Keep the current Worker name, domain, environment settings and secrets. Do not upload the ZIP itself to GitHub.
-3. Check the existing SUPABASE_URL, SUPABASE_SECRET_KEY, SUPABASE_PUBLISHABLE_KEY and ADMIN_USER_ID. Verify ADMIN_EMAIL, MAIL_FROM and RESEND_API_KEY in production. Use a verified sender. Check the scheduled trigger */5 * * * *. Emails can arrive several minutes after their scheduled time. The portal can be closed.
-4. Refresh /admin/ and the public page. Submit a test proposal with an address you control. In Calendar, review the pending time, add a private HTTPS meeting URL with a path and choose Accept schedule. Check the selected day and Email queue. Confirm delivery in Resend. Cancel the test appointment and verify remaining reminders are skipped.
+1. Back up Supabase and retain the current Worker revision. For an existing 4.2 project run only supabase/05-06-contact.sql in the Supabase SQL Editor. Check for “HTQC V6 ready”. If upgrading from 4.0 or 4.1, run supabase/04-calendar.sql first. Do not rerun earlier scripts after the new migration.
+2. Extract this archive and merge its contents at the root of the existing Worker repository. Include dist/contact.js, both pages, dist/admin, the Worker modules, and the existing assets. Keep your current deployment settings. Deploy the full Worker through the existing Git integration or run npx wrangler deploy in the extracted root. Do not publish the ZIP or use a static-only deployment.
+3. Keep SUPABASE_URL, SUPABASE_SECRET_KEY, SUPABASE_PUBLISHABLE_KEY, ADMIN_USER_ID, existing Turnstile settings if used, and the Resend settings ADMIN_EMAIL, MAIL_FROM and RESEND_API_KEY. Check the scheduled trigger */5 * * * *. No messaging platform API keys are required. Refresh both pages after deploying.
+4. Test a quote with an email and a phone number you control. Check the method and number in Clients, accept a proposed time through Calendar, inspect the Email queue and confirm delivery in Resend. Test a new Customer chooses slot, confirm it shows no private number before booking and cancel your test calls. Check real devices before directing customers to app links.
 
-## Scheduling
+## V5 | Contact preferences
 
-The calendar uses Vietnam time (UTC+7). Customers can propose a time in their own zone. A proposal does not block availability until accepted. Acceptance confirms a 30-minute call, reuses an exact open slot when available and prevents overlaps. For another pending request at the same time, contact the customer and close the request in Clients. An old text-only request needs its agreed date and time entered in Clients before acceptance. Closing an inquiry does not cancel a booked call. Use Cancel in Calendar.
+Quote requests accept Email, Phone, WhatsApp, Zalo, Viber and Video meeting. Email remains mandatory for receipts. The four call options require the customer's phone number. Vietnamese numbers beginning with a single 0 are converted to +84. Use +country code for other countries. Format checks cannot verify account ownership or app registration.
 
-The existing public slots still book immediately. Both new bookings and accepted proposals queue confirmation for the customer and admin. The admin alone receives reminders at future 24-hour and 1-hour milestones. Calls booked more than 10 minutes and up to 60 minutes ahead get one 10-minute reminder. At 10 minutes or less, only confirmation is queued. Existing confirmed appointments are unchanged. No prior reminders are backfilled. The dashboard loads the latest 1,000 inquiries and 1,000 slots ordered by start time. Refresh to load new requests.
+## V6 | Calendar and client tools
 
-## Kiểm tra sau khi nâng cấp
+- Customer chooses lets the customer select one of the four call options. Henry calls the customer. For a fixed phone or app slot, leave Henry’s number blank for the same callback workflow. If you explicitly provide your business number, whoever books that slot will receive it in their confirmation email. Avoid publishing private numbers. Only video needs a secure meeting URL.
+- Calendar → Pending shows customer proposals. Check the date, method and callback number, then accept. Customer details are prefilled. For an email-only lead, agree on a method and enter it before confirming. Clients also supports manual dates for earlier requests. Public slot bookings still confirm immediately. Appointments last 30 minutes, use Vietnam time in admin, and cannot overlap.
+- Overview shows your next consultation, today’s count and pending requests. Clients supports channel filters and phone search. App links open manually and depend on device support, privacy settings and installed apps. Copy the number if a link fails. No app messages are sent automatically.
+- Admin email reminders are queued at future 24-hour and 1-hour milestones, or 10 minutes ahead for bookings made more than 10 and up to 60 minutes before start. Later bookings receive confirmation only. The scheduler runs every five minutes. Cancel via Calendar to suppress remaining reminders. Closing a lead does not cancel the appointment.
+- Refresh for new requests. The portal loads up to 1,000 recent inquiries, 1,000 slots and 300 email jobs. Existing video reservations and their reminder jobs are retained.
 
-Chạy supabase/04-calendar.sql trên dự án V4 hiện tại, sau đó triển khai Worker và kiểm tra cấu hình email cùng lịch chạy mỗi 5 phút. Vào Quản trị → Lịch tư vấn → Đề xuất chờ duyệt. Kiểm tra giờ Việt Nam, nhập link họp riêng rồi chọn Chấp nhận lịch. Với đề xuất cũ lưu trong tin nhắn, vào Khách hàng để nhập ngày giờ đã thống nhất. Mở Email để xem thư chờ gửi. Khi cần hủy, chọn Hủy tại Lịch tư vấn.
+## Hướng dẫn nhanh
 
-## Local tests
+Trên phiên bản 4.2, chạy duy nhất supabase/05-06-contact.sql trước khi triển khai toàn bộ Worker. Giữ nguyên cấu hình Supabase, Resend và lịch chạy tự động 5 phút.
 
-With Node 24, install @electric-sql/pglite@0.6.4 and jsdom@31.3.0 locally for tests only. Run node tests/calendar.cjs, node tests/ui.cjs and node tests/mail.mjs. Tests use local fixtures and send no mail.
+Trong Lịch tư vấn → Mở lịch tư vấn, chọn Khách tự chọn để khách nhập số và chọn điện thoại, WhatsApp, Zalo hoặc Viber. Nếu chọn một hình thức cụ thể, để trống số của Henry để gọi cho khách. Nếu nhập số của Henry, người đặt lịch sẽ nhận số đó qua email. Chỉ hình thức họp video yêu cầu link HTTPS.
+
+Vào Đề xuất chờ duyệt để kiểm tra ngày giờ và xác nhận. Trong Khách hàng, lọc theo hình thức liên hệ, mở ứng dụng hoặc sao chép số. Email nhắc lịch được gửi tự động cho quản trị viên. Việc liên hệ qua các ứng dụng do Henry chủ động thực hiện.
+
+## Local checks
+
+Use Node 24 with @electric-sql/pglite 0.6.4 and jsdom 31.3.0 installed for tests only. Run node tests/calendar.cjs, node tests/contacts.mjs, node tests/mail.mjs and node tests/ui.cjs. Tests use simulated contacts, no live network or email.

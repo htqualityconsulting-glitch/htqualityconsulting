@@ -20,3 +20,14 @@ await run('request','client')
 assert(sent[2].subject.includes('pending approval'))
 assert(!sent[2].text.includes('/room'))
 console.log('Mock mail passed')
+row.phone='+84912345678'
+row.channel='zalo'
+row.ht_slots={starts:row.proposed_at,state:'booked',channel:'zalo',meeting:''}
+await run('booked','client')
+assert(sent.at(-1).text.includes('Zalo')&&!sent.at(-1).text.includes(row.phone)&&!sent.at(-1).text.includes('Join:'))
+await run('reminder1','admin')
+assert(sent.at(-1).text.includes(row.phone))
+row.ht_slots.meeting='+84987654321'
+await run('booked','client')
+assert(sent.at(-1).text.includes(row.ht_slots.meeting))
+console.log('Contact email tests passed')

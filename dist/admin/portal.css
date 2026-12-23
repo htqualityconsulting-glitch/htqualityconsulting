@@ -14,3 +14,19 @@
 #page .slotform label{min-width:0;max-width:100%}
 #page [data-approve] .primary{background:#006fae;color:white}
 @media(max-width:550px){.month{gap:3px}.month button{padding:0;min-height:46px}.month small{font-size:11px!important}.slotform label{width:100%}.planner .apart h2{margin:0!important}}
+.agenda{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:22px;background:linear-gradient(110deg,#083254,#084e75);color:white;border-radius:16px;padding:22px 25px;margin-bottom:18px;overflow-wrap:anywhere}
+.agenda strong,.agenda b{display:block;font-size:20px}
+.agenda small{color:#a6e4ff;letter-spacing:1px}
+.agenda>button{color:white;font-size:14px;border-left:1px solid #ffffff4d;padding:4px 10px 4px 25px}
+.agenda b{font:30px HTSerif;color:#ffbd77}
+.reach{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;margin:7px 0}
+.modeTag{display:inline-block;padding:4px 10px;font:bold 12px sans-serif;background:#e0f3ff;color:#075584;border-radius:10px}
+.m-whatsapp{background:#d7f8e7;color:#006445}.m-viber{background:#efe7ff;color:#542e89}.m-phone{background:#ffedd7;color:#873f00}.m-zalo{background:#deebff;color:#064cbd}
+#page .reach a,.dial button{font-size:13px;font-weight:bold;text-decoration:underline;text-underline-offset:3px;color:#005f94}
+#page .agenda .reach a,.agenda .dial button{color:#c1efff}
+#page .slotform .connection{flex:1 0 100%;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr))}
+#page .slotform .connection label,#page .slotform .connection input{min-width:0}
+#page .slotform .connection select{margin-top:5px}
+#page .slotform .connection [hidden]{display:none!important}
+#page #slotform .primary{margin-left:auto;background:#0067a3;color:white}
+@media(max-width:650px){.agenda{grid-template-columns:1fr 1fr;gap:12px;padding:16px}.agenda>div{grid-column:1/-1}.agenda>button{padding:6px;border:0;border-top:1px solid #ffffff44}.agenda strong{font-size:17px}.agenda b{font-size:23px}#page #slotform .primary{width:100%}#page .filters select{max-width:100%}}

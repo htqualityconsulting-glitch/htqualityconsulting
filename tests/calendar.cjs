@@ -2,7 +2,7 @@ const {PGlite}=require('@electric-sql/pglite'),assert=require('node:assert/stric
 ;(async()=>{
  const db=new PGlite()
  await db.exec('create role anon;create role authenticated;create role service_role bypassrls;')
- for(const n of ['setup','02-profile','03-v4','04-calendar','04-calendar'])await db.exec(fs.readFileSync(__dirname+'/../supabase/'+n+'.sql','utf8'))
+ for(const n of ['setup','02-profile','03-v4','04-calendar','04-calendar','05-06-contact','05-06-contact'])await db.exec(fs.readFileSync(__dirname+'/../supabase/'+n+'.sql','utf8'))
  const q=async(s,...args)=>(await db.query(s,args)).rows
  await db.exec('set role anon')
  await assert.rejects(q("select ht_accept(null,null,null)"))
@@ -25,5 +25,20 @@ const {PGlite}=require('@electric-sql/pglite'),assert=require('node:assert/stric
  await submit(null,slot.id)
  assert.equal((await q("select * from ht_outbox where event like 'reminder%' and state='waiting'")).length,2)
  console.log('Calendar SQL tests passed')
+ const phone='+84912345678'
+ for(const [i,channel] of ['zalo','phone','whatsapp','viber'].entries()){
+ const date=new Date(start+(i+1)*7200000)
+ const payload={client:'Test',email:channel+'@example.org',message:'Sample',language:'vi',service:'SOP',phone,channel,proposed:date}
+ const [proposal]=await q("select ht_submit($1) id",JSON.stringify(payload))
+ assert((await q("select ht_confirm($1,$2,'',$3,$4) ok",proposal.id,date,channel,phone))[0].ok)
+ const [r]=await q("select s.channel,s.meeting,i.phone from ht_inquiries i join ht_slots s on i.slot_id=s.id where i.id=$1",proposal.id)
+ assert.deepEqual(r,{channel,meeting:'',phone})
+ const [open]=await q("insert into ht_slots(starts,meeting,channel) values($1,'',$2) returning id",new Date(+date+3600000),i===0?'choice':channel)
+ const book={...payload,slot:open.id,proposed:null}
+ await assert.rejects(q("select ht_submit($1)",JSON.stringify({...book,channel:'video'})))
+ await q("select ht_submit($1)",JSON.stringify(book))
+ assert.equal((await q("select channel from ht_slots where id=$1",open.id))[0].channel,channel)
+ }
+ console.log('Channel booking and approval tests passed')
  await db.close()
 })().catch(e=>{console.error(e.message,e.position);process.exit(1)})

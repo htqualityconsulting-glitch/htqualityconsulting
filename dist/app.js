@@ -43,17 +43,23 @@ function openQuote(i,slot=null,requestTime=false){
 $('#panel').innerHTML='<h3>'+t('Request a quote','Yêu cầu báo giá')+'</h3><form><label>'+t('Service','Dịch vụ')+'<select name="service">'+services.map((a,k)=>'<option value="'+k+'" '+(k===i?'selected':'')+'>'+a[1]+'</option>').join('')+'</select></label><label>'+t('Name','Họ tên')+'<input name="client" required maxlength="90" autocomplete="name" pattern=".*\\S.*"></label><label>Email<input type="email" name="email" maxlength="200" required autocomplete="email"></label><input class="trap" name="website" tabindex="-1" autocomplete="off"><label>'+t('Project details (optional)','Nội dung cần tư vấn (tùy chọn)')+'<textarea name="message" rows="2" maxlength="950"></textarea></label><p>'+t('Please omit confidential details and patient data. ','Vui lòng bỏ qua thông tin mật và dữ liệu bệnh nhân. ')+(online?t('Your inquiry will be stored in Supabase for Henry to respond.','Yêu cầu sẽ được lưu trong Supabase để Henry phản hồi.'):t('Review and send the draft in your email app.','Kiểm tra và gửi thư trong ứng dụng email của bạn.'))+'</p><label><input type="checkbox" name="consent" required> '+t('I agree to be contacted about this request.','Tôi đồng ý nhận phản hồi về yêu cầu này.')+'</label><button class="primary">'+(online?t('Send request','Gửi yêu cầu'):t('Open email draft','Mở thư nháp'))+arrow+'</button><p role="status"></p></form><a class="link" href="mailto:'+mail+'">'+mail+'</a>'
 box.showModal()
 const form=$('form'),send=$('form button'),status=$('[role=status]'),post=online||!!slot
+form.querySelector('textarea').closest('label').insertAdjacentHTML('beforebegin',Contact.fields('customer',slot?(slot.channel||'video'):null))
+Contact.init(form)
 captcha(form)
 const preference=slot?null:addPreference(form,requestTime)
 if(requestTime){$('#panel h3').textContent=t('Request another time','Đề xuất giờ khác');$('#prefDate').focus()}
 if(slot){$('#panel h3').textContent=t('Book a consultation','Đặt lịch tư vấn');send.textContent=t('Confirm booking','Xác nhận đặt lịch');const when=document.createElement('p');when.className='when';when.textContent=showTime(slot)+' · '+$('#zone').value+' · 30 min';form.prepend(when)}
 form.onsubmit=async e=>{
 e.preventDefault();let data=Object.fromEntries(new FormData(form));data.lang=vi?'vi':'en'
+const contact=Contact.read(form)
+if(!contact)return
+Object.assign(data,contact)
+const contactText=Contact.label(contact.channel)+(contact.phone?' · '+contact.phone:'')
 const preferred=preference?preference():''
 if(preferred===null)return
 if(preferred)data.proposed=$('#prefTime').value
 data.message=[preferred,data.message.trim()].filter(Boolean).join('\n\n')||services[data.service][1]
-const url='mailto:'+mail+'?subject='+encodeURIComponent(services[data.service][1])+'&body='+encodeURIComponent(data.client+' • '+data.email+'\n\n'+data.message)
+const url='mailto:'+mail+'?subject='+encodeURIComponent(services[data.service][1])+'&body='+encodeURIComponent(data.client+' • '+data.email+'\n'+contactText+'\n\n'+data.message)
 if(slot)data.slot=slot.id
 if(challengeKey){data.challenge=data['cf-turnstile-response'];if(!data.challenge){status.textContent=t('Complete verification.','Vui lòng hoàn tất xác minh.');return}}
 if(!post){location.href=url;status.textContent=t('If no app opened, email Henry directly below.','Nếu không mở được ứng dụng, hãy gửi thư đến email bên dưới.');return}
@@ -61,7 +67,8 @@ send.disabled=true
 try{const r=await fetch('/api/inquiries',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(12000)});const j=await r.json()
 if(!r.ok||!j.saved){
  if(r.status===409){status.textContent=t('This slot is no longer available. Close and choose another time.','Khung giờ đã được đặt. Đóng cửa sổ và chọn giờ khác.');loadSlots();return}
- if(r.status===429){status.textContent=t('Please try again in one hour.','Vui lòng thử lại sau một giờ.')}
+ if(r.status===400){status.textContent=t('Check your contact details and choose a future time.','Kiểm tra thông tin liên hệ và chọn giờ trong tương lai.')}
+ else if(r.status===429){status.textContent=t('Please try again in one hour.','Vui lòng thử lại sau một giờ.')}
  else if(r.status===403)status.textContent=t('Please verify again.','Vui lòng xác minh lại.')
  else throw Error()
  send.disabled=false;if(widget!=null)turnstile.reset(widget);return
@@ -71,8 +78,9 @@ form.replaceChildren()
 const info=document.createElement('p');info.setAttribute('role','status')
 info.textContent=(slot?t('Booking confirmed','Đã đặt lịch')+' · '+showTime(slot)+' '+$('#zone').value:t('Request received','Đã nhận yêu cầu'))+' · #'+ref+'. '+(j.mail?t('An email receipt has been queued.','Biên nhận đã được xếp hàng gửi.'):t('Henry will follow up by email.','Henry sẽ liên hệ qua email.'))
 form.append(info)
+const receipt=document.createElement('p');receipt.textContent=contactText;form.append(receipt)
 if(preferred){const summary=document.createElement('p');summary.className='when';summary.style.whiteSpace='pre-line';summary.textContent=preferred+t(' · Pending approval',' · Chờ duyệt');form.append(summary)}
-if(slot){calendarFile(slot,services[data.service][1]);loadSlots()}
+if(slot){calendarFile(slot,services[data.service][1]+' - '+Contact.label(data.channel));loadSlots()}
 }
 catch{if(slot)loadSlots();if(widget!=null)turnstile.reset(widget);status.innerHTML=t('Could not verify. Check with Henry before retrying. ','Chưa xác nhận được. Hãy liên hệ Henry trước khi thử lại. ')+'<a class="link" href="'+url+'">'+t('Use email','Gửi email')+'</a>';send.disabled=false}
 }}

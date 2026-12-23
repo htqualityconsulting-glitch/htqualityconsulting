@@ -3,7 +3,7 @@ function initBooking(){
  const book=document.createElement('a');book.className='book';book.href='#booking'
  book.textContent=t('Book a consultation','Đặt lịch tư vấn')+' ↗'
  $('#intro .actions').append(book)
- $('#booking').innerHTML='<div>'+tag(t('Online consultation','Tư vấn trực tuyến'))+'<h2>'+t('Choose a time with Henry','Chọn giờ trao đổi với Henry')+'</h2><p>'+t('30 minutes online. Choose your time zone to see available slots. Your contact details stay private.','Trao đổi trực tuyến trong 30 phút. Chọn múi giờ để xem lịch trống. Thông tin liên hệ của bạn được giữ riêng tư.')+'</p><button class="link" id="otherTime">'+t('Request another time','Đề xuất giờ khác')+' →</button></div><div class="paper"><label>'+t('Display times in','Múi giờ hiển thị')+'<select id="zone"></select></label><div id="times" aria-live="polite"></div></div>'
+ $('#booking').innerHTML='<div>'+tag(t('Consultation','Lịch tư vấn'))+'<h2>'+t('Choose a time with Henry','Chọn giờ trao đổi với Henry')+'</h2><p>'+t('30 minutes by phone, messaging app or video. Choose your time zone to see available slots. Your contact details stay private.','Trao đổi 30 phút qua điện thoại, ứng dụng hoặc video. Chọn múi giờ để xem lịch trống. Thông tin liên hệ của bạn được giữ riêng tư.')+'</p><button class="link" id="otherTime">'+t('Request another time','Đề xuất giờ khác')+' →</button></div><div class="paper"><label>'+t('Display times in','Múi giờ hiển thị')+'<select id="zone"></select></label><div id="times" aria-live="polite"></div></div>'
  zones($('#zone'))
  $('#zone').onchange=()=>{month=selectedDay='';paintTimes()}
  $('#otherTime').onclick=()=>openQuote(0,null,true)
@@ -110,6 +110,7 @@ function paintTimes(){
  const times=document.createElement('div');times.className='timeList'
  for(const slot of byDay.get(selectedDay)){
  const b=document.createElement('button');b.textContent=new Date(slot.starts).toLocaleTimeString(vi?'vi-VN':'en-US',{hour:'2-digit',minute:'2-digit',timeZone:zone.value,timeZoneName:'shortOffset'})
+ b.textContent+=' · '+Contact.label(slot.channel||'video')
  b.onclick=()=>openQuote(0,slot);times.append(b)
  }
  area.append(times)
