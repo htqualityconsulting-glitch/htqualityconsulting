@@ -21,3 +21,4 @@ export function bindings(env){
  if(legacy)headers.Authorization='Bearer '+key
  return {url,pub,owner,headers,issues,adminIssues}
 }
+

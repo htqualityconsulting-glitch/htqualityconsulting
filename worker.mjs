@@ -1,13 +1,12 @@
-import { profile } from "./profile.mjs";
-import { onRequest } from './functions/api/inquiries.js';
+import {profile} from './profile.mjs'
+import {route,database} from './operations.mjs'
+import {flush} from './mail.mjs'
 export default {
-  async fetch(request, env) {
-    const path = new URL(request.url).pathname;
-    if (path === "/api/profile" || path === "/api/admin") return profile(request, env);
-    if (path === '/api/inquiries' || path === '/api/inquiries/') {
-      return onRequest({ request, env });
-    }
-    if (path.startsWith('/api/')) return new Response('Not found', { status: 404 });
-    return env.ASSETS.fetch(request);
-  }
-};
+ async fetch(request,env,ctx){
+ const path=new URL(request.url).pathname
+ if(path==='/api/profile'||path==='/api/admin')return profile(request,env)
+ if(path.startsWith('/api/'))return route(request,env,ctx)
+ return env.ASSETS.fetch(request)
+ },
+ async scheduled(event,env,ctx){ctx.waitUntil(flush(env,database(env)))}
+}

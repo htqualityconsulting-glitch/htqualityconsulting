@@ -3,7 +3,7 @@ let vi=localStorage.htLang==='vi',online=false
 const t=(a,b)=>vi?b:a,icon=(path,n=19)=>`<svg aria-hidden="true" width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`
 const arrow=icon('M4 12h16m-7-7 7 7-7 7'),doc='M5 2h9l5 5v15H5zM14 2v6h5M9 12h6M9 16h5',world='M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M2 12h20M12 2Q3 12 12 22Q21 12 12 2',shield='M12 2 3 6v5q0 7 9 11 9-4 9-11V6zM8 12l3 3 5-6',people='M15 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M3 21v-2q0-4 8-4t8 4v2M18 5q5 3 0 6m2 4q3 1 3 5',factory='M2 22V9l7 4V9l6 4 1-10h4l2 19zM6 17v1m5-1v1m5-1v1',search='M16 16l6 6M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M6 10h2l2-4 2 8 2-4',chart='M4 20h16M6 16v-5m6 5V5m6 11V8'
 const tag=s=>'<div class="eyebrow">'+s+'</div>'
-let metrics={years:17,plus:true,staff:55,sites:3}
+let metrics={years:17,plus:true,staff:104,sites:3}
 let services
 function render(){
 document.documentElement.lang=vi?'vi':'en'
@@ -20,7 +20,7 @@ $('#lang').innerHTML=icon(world)+t('EN','VI')+icon('m6 9 6 6 6-6',14)
 $('#lang').title=t('Tiếng Việt','English')
 $('aside .quote').innerHTML=cta+arrow
 $('#intro').innerHTML=tag(t('Independent QA & QC consulting','Tư vấn QA & QC độc lập'))+'<h1>'+t('Quality consulting<br><em>for life sciences.</em>','Tư vấn chất lượng<br><em>dược phẩm &amp;<br> thiết bị y tế.</em>')+'</h1><p>'+t('Henry H. Truong helps pharmaceutical and medical device teams strengthen investigations, improve documentation and prepare for audits.','Henry H. Truong đồng hành cùng đội ngũ QA/QC trong điều tra sai lệch, hoàn thiện hồ sơ và chuẩn bị cho các kỳ đánh giá.')+'</p><div class="actions"><button class="primary quote">'+cta+arrow+'</button><a class="more" href="#sample">'+icon(doc)+t('View sample review','Xem hồ sơ mẫu')+'</a></div>'
-$('#facts').innerHTML=[[shield,'17+',t('Years of experience','Năm kinh nghiệm')],[people,'55',t('People led in QC','Nhân sự QC từng quản lý')],[factory,'3',t('Manufacturing sites overseen','Nhà máy từng phụ trách')],[world,'EN / VI',t('Bilingual consulting','Tư vấn song ngữ')]].map(([a,b,c])=>'<div class="item">'+icon(a,43)+'<div><strong>'+b+'</strong><span>'+c+'</span></div></div>').join('')
+$('#facts').innerHTML=[[shield,'17+',t('Years of experience','Năm kinh nghiệm')],[people,'104',t('People led in QC','Nhân sự QC từng quản lý')],[factory,'3',t('Manufacturing sites overseen','Nhà máy từng phụ trách')],[world,'EN / VI',t('Bilingual consulting','Tư vấn song ngữ')]].map(([a,b,c])=>'<div class="item">'+icon(a,43)+'<div><strong>'+b+'</strong><span>'+c+'</span></div></div>').join('')
 $('#services').innerHTML=tag(t('Services','Dịch vụ'))+'<h2>'+t('How I can help your team','Tôi có thể hỗ trợ gì cho bạn?')+'</h2><div id="grid">'+services.map(([a,b,c],i)=>'<article>'+icon(a,36)+'<h3>'+b+'</h3><p>'+c+'</p><button class="quote" data-i="'+i+'">'+t('Discuss this service','Trao đổi về dịch vụ')+' '+arrow+'</button></article>').join('')+'</div>'
 $('#sample').innerHTML='<div>'+tag(t('Sample CAPA review • Fictional case','Rà soát CAPA mẫu • Tình huống giả định'))+'<h2>'+t('Four missing signatures. Is retraining enough?','Bốn chữ ký bị thiếu. Đào tạo lại có đủ?')+'</h2><p>'+t('Four of 20 forms lack reviewer signatures. The draft attributes this to inattention. Here’s how I would review the proposed CAPA.','4 trong 20 biểu mẫu thiếu chữ ký kiểm tra. Dự thảo kết luận nhân viên thiếu chú ý. Dưới đây là cách tôi rà soát đề xuất CAPA.')+'</p><button class="primary quote">'+t('Request a CAPA review','Yêu cầu rà soát CAPA')+arrow+'</button></div><div class="paper">'+[
 [t('01   Check the evidence','01   Kiểm tra bằng chứng'),t('A missing signature alone cannot establish whether a review occurred. Compare each record with timestamps and handover logs. Assess any decisions made using those records.','Thiếu chữ ký chưa đủ để kết luận bước kiểm tra bị bỏ qua. Đối chiếu thời điểm ghi nhận và nhật ký bàn giao. Đánh giá ảnh hưởng đến các quyết định dựa trên hồ sơ này.')],
@@ -34,31 +34,50 @@ const career=[
 $('#about').innerHTML=tag(t('About me','Về tôi'))+'<h2>Henry H. Truong</h2><p class="bio" id="bio"></p><div class="career">'+career.map(([a,b])=>'<article><h3>'+a+'</h3><p>'+b+'</p></article>').join('')+'</div><button class="primary quote">'+t('Discuss your project','Trao đổi về dự án')+arrow+'</button>'
 showProfile()
 $('#contact').innerHTML=tag(t('Get in touch','Liên hệ'))+'<h2>'+t('What does your team need?','Đội ngũ của bạn cần hỗ trợ gì?')+'</h2><button class="primary quote">'+cta+arrow+'</button><a href="mailto:'+mail+'">'+mail+'</a>'
+initBooking()
 $('#contact').innerHTML+='<a class="adminlink" href="/admin/">'+t('Admin portal','Trang quản trị')+'</a>'
 document.querySelectorAll('.quote').forEach(b=>b.onclick=()=>openQuote(+b.dataset.i||0));highlight()
 }
 const box=$('dialog')
-function openQuote(i){
+function openQuote(i,slot=null){
 $('#panel').innerHTML='<h3>'+t('Request a quote','Yêu cầu báo giá')+'</h3><form><label>'+t('Service','Dịch vụ')+'<select name="service">'+services.map((a,k)=>'<option value="'+k+'" '+(k===i?'selected':'')+'>'+a[1]+'</option>').join('')+'</select></label><label>'+t('Name','Họ tên')+'<input name="client" required maxlength="90" autocomplete="name" pattern=".*\\S.*"></label><label>Email<input type="email" name="email" maxlength="200" required autocomplete="email"></label><input class="trap" name="website" tabindex="-1" autocomplete="off"><label>'+t('Scope and preferred deadline','Phạm vi và thời hạn mong muốn')+'<textarea name="message" required rows="3" maxlength="1200"></textarea></label><p>'+t('Please omit confidential details and patient data. ','Vui lòng bỏ qua thông tin mật và dữ liệu bệnh nhân. ')+(online?t('Your inquiry will be stored in Supabase for Henry to respond.','Yêu cầu sẽ được lưu trong Supabase để Henry phản hồi.'):t('Review and send the draft in your email app.','Kiểm tra và gửi thư trong ứng dụng email của bạn.'))+'</p><label><input type="checkbox" name="consent" required> '+t('I agree to be contacted about this request.','Tôi đồng ý nhận phản hồi về yêu cầu này.')+'</label><button class="primary">'+(online?t('Send request','Gửi yêu cầu'):t('Open email draft','Mở thư nháp'))+arrow+'</button><p role="status"></p></form><a class="link" href="mailto:'+mail+'">'+mail+'</a>'
 box.showModal()
-const form=$('form'),send=$('form button'),status=$('[role=status]'),post=online
+const form=$('form'),send=$('form button'),status=$('[role=status]'),post=online||!!slot
+captcha(form)
+if(slot){$('#panel h3').textContent=t('Book a consultation','Đặt lịch tư vấn');send.textContent=t('Confirm booking','Xác nhận đặt lịch');const when=document.createElement('p');when.className='when';when.textContent=showTime(slot)+' · '+$('#zone').value+' · 30 min';form.prepend(when)}
 form.onsubmit=async e=>{
 e.preventDefault();let data=Object.fromEntries(new FormData(form));data.lang=vi?'vi':'en'
 if(!data.message.trim()){status.textContent=t('Enter a short description.','Vui lòng nhập mô tả.');return}
 const url='mailto:'+mail+'?subject='+encodeURIComponent(services[data.service][1])+'&body='+encodeURIComponent(data.client+' • '+data.email+'\n\n'+data.message)
+if(slot)data.slot=slot.id
+if(challengeKey){data.challenge=data['cf-turnstile-response'];if(!data.challenge){status.textContent=t('Complete verification.','Vui lòng hoàn tất xác minh.');return}}
 if(!post){location.href=url;status.textContent=t('If no app opened, email Henry directly below.','Nếu không mở được ứng dụng, hãy gửi thư đến email bên dưới.');return}
 send.disabled=true
-try{const r=await fetch('/api/inquiries',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(12000)});if(!r.ok||!(await r.json()).saved)throw Error()
-form.innerHTML='<p role="status">'+t('Thank you. Your request was saved for Henry to review.','Cảm ơn bạn. Yêu cầu đã được lưu để Henry xem xét.')+'</p>'}
-catch{status.innerHTML=t('Could not confirm delivery. ','Chưa xác nhận được việc gửi. ')+'<a class="link" href="'+url+'">'+t('Use email','Gửi email')+'</a>';send.disabled=false}
+try{const r=await fetch('/api/inquiries',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(12000)});const j=await r.json()
+if(!r.ok||!j.saved){
+ if(r.status===409){status.textContent=t('This slot is no longer available. Close and choose another time.','Khung giờ đã được đặt. Đóng cửa sổ và chọn giờ khác.');loadSlots();return}
+ if(r.status===429){status.textContent=t('Please try again in one hour.','Vui lòng thử lại sau một giờ.')}
+ else if(r.status===403)status.textContent=t('Please verify again.','Vui lòng xác minh lại.')
+ else throw Error()
+ send.disabled=false;if(widget!=null)turnstile.reset(widget);return
+}
+const ref=j.ref.slice(0,8).toUpperCase()
+form.replaceChildren()
+const info=document.createElement('p');info.setAttribute('role','status')
+info.textContent=(slot?t('Booking confirmed','Đã đặt lịch')+' · '+showTime(slot)+' '+$('#zone').value:t('Request received','Đã nhận yêu cầu'))+' · #'+ref+'. '+(j.mail?t('A confirmation email has been queued.','Thư xác nhận đã được xếp hàng gửi.'):t('Henry will follow up by email.','Henry sẽ liên hệ qua email.'))
+form.append(info)
+if(slot){calendarFile(slot,services[data.service][1]);loadSlots()}
+}
+catch{if(slot)loadSlots();if(widget!=null)turnstile.reset(widget);status.innerHTML=t('Could not verify. Check with Henry before retrying. ','Chưa xác nhận được. Hãy liên hệ Henry trước khi thử lại. ')+'<a class="link" href="'+url+'">'+t('Use email','Gửi email')+'</a>';send.disabled=false}
 }}
+box.addEventListener('close',()=>{if(widget!=null&&window.turnstile){turnstile.remove(widget);widget=null}})
 $('#close').onclick=()=>box.close()
 $('#lang').onclick=()=>{vi=!vi;localStorage.htLang=vi?'vi':'en';render()}
 $('#menu').onclick=()=>$('#menu').setAttribute('aria-expanded',$('nav').classList.toggle('show'))
 $('header').addEventListener('click',e=>{if(!e.target.closest('#menu')){$('nav').classList.remove('show');$('#menu').setAttribute('aria-expanded','false')}})
 function highlight(){let id='home';for(let s of ['services','sample','about'])if($('#'+s).getBoundingClientRect().top<=innerHeight*.45)id=s;document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+id))}
 window.addEventListener('scroll',highlight,{passive:true});render()
-fetch('/api/inquiries',{cache:'no-store'}).then(r=>r.json()).then(x=>online=x.ready===true).catch(()=>{})
+fetch('/api/inquiries',{cache:'no-store'}).then(r=>r.json()).then(x=>{online=x.ready===true;challengeKey=x.siteKey||""}).catch(()=>{})
 
 function showProfile(){
  const {years,staff,sites,plus}=metrics,y=years+(plus?'+':'')
@@ -75,3 +94,4 @@ async function syncProfile(){
 }
 syncProfile()
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncProfile()})
+

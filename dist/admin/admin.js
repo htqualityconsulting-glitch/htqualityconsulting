@@ -7,6 +7,7 @@ function paint(){
  for(const [id,pair] of Object.entries(labels))el(id).textContent=t(...pair)
  el('login').hidden=!!token;el('edit').hidden=!token
  preview()
+ portal()
 }
 function preview(){
  el('preview').textContent=el('years').value+(el('plus').checked?'+':'')+t(' năm',' years')+'   ·   '+el('staff').value+t(' nhân sự',' staff')+'   ·   '+el('sites').value+t(' nhà máy',' sites')
@@ -41,7 +42,7 @@ el('login').onsubmit=async e=>{
  const response=await fetch(config.url+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:config.pub,'Content-Type':'application/json'},body:JSON.stringify({email:el('email').value.trim(),password:el('password').value}),redirect:'error'})
  if(!response.ok)throw Error(response.status===429?'429':'401')
  const session=await response.json()
- record=await api('POST',session.access_token);token=session.access_token;fill();paint();show('')
+ record=await api('POST',session.access_token);token=session.access_token;fill();show('');paint()
  }catch(err){fail(err)}finally{el('password').value='';el('enter').disabled=false}
 }
 el('edit').onsubmit=async e=>{
@@ -55,3 +56,4 @@ el('leave').onclick=()=>{
 }
 window.addEventListener('pagehide',()=>{token='';record=null;paint()})
 paint()
+
