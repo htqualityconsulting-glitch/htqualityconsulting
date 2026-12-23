@@ -19,3 +19,25 @@ h1{font-size:clamp(50px,5vw,84px)}html[lang=vi] h1{font-size:clamp(45px,4.4vw,76
 @media(max-width:760px){#about .career{grid-template-columns:1fr}h1,html[lang=vi] h1{font-size:clamp(29px,8.6vw,50px)}.item span{font-size:11px}.actions>*{font-size:13px}.brand{font-size:16px}}
 
 .actions{flex-wrap:wrap}.actions .book{color:#a2f7ea;font-weight:700;font-size:15px;display:block;flex-basis:100%;margin-top:5px}.book:hover{text-decoration:underline}#booking{border-top:1px solid #d6e4e6}#booking .paper{background:#f4faf9}#times{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px;max-height:304px;overflow:auto}#times button{border-radius:6px;padding:11px;color:#006e67;font-size:14px;font-weight:bold;background:white;border:1px solid #9bcac5}#times button:hover{background:#007971;color:white}dialog{max-height:93dvh;overflow:auto}dialog .when{padding:10px 14px;background:#eff8f6;color:#065e58}#zone{margin-top:8px}
+
+#booking .paper{min-width:0}
+#times{display:block;max-height:none;overflow:visible}
+#times .monthBar{display:flex;align-items:center;justify-content:space-between}
+#times .monthBar button{font-size:22px;line-height:1;padding:6px 12px}
+#times .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:12px 0 18px;text-align:center}
+#times .days span{font-size:12px;color:#436179}
+#times .days button{padding:9px 0;min-height:39px}
+#times button:disabled{border-color:transparent;background:transparent;color:#899ca4;cursor:default;font-weight:400}
+#times .days button[aria-pressed=true]{background:#006f68;color:white}
+.timeList{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px;max-height:190px;overflow:auto}
+#times .timeList button{font-size:13px;padding:10px}
+.preference{min-width:0;border:1px solid #c6e1dd;border-radius:10px;padding:8px 14px 13px;margin:16px 0 12px;background:#f2faf9}
+.preference legend{font-size:14px;font-weight:bold;color:#08655e;padding:0 4px}
+.preference label{min-width:0;margin:3px 0 7px}
+.preference select,.preference input:not([type=checkbox]){min-width:0;max-width:100%;font-size:14px;min-height:44px;padding:8px;margin-top:3px}
+.pickrow{display:grid;grid-template-columns:1fr 1.14fr;gap:10px}
+#converted{font-size:12px;color:#225e5a}
+dialog{width:min(590px,96vw);padding:24px 30px}
+#panel form>label:nth-child(2),#panel form>label:nth-child(3){display:block}
+#panel p{margin:10px 0}
+@media(max-width:540px){dialog{padding:16px}#booking .paper{padding:15px}.preference{padding:8px}.pickrow{grid-template-columns:1fr}#panel input,#panel select,#panel textarea{font-size:16px}#times .days{gap:2px}}
