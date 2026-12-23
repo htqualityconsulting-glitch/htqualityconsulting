@@ -3,7 +3,7 @@ let model=null,tab=0,query='',category='',serial=0,loading=false
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const vnDay=d=>new Date(+new Date(d)+25200000).toISOString().slice(0,10)
 const stamp=d=>new Date(d).toLocaleString(vi?'vi-VN':'en-GB',{timeZone:'Asia/Ho_Chi_Minh',dateStyle:'short',timeStyle:'short'})
-const titles=()=>[t('Tổng quan','Overview'),t('Khách hàng','Clients'),t('Lịch tư vấn','Calendar')+(model&&pending().length?' ('+pending().length+')':''),'Email',t('Hồ sơ','Profile')]
+const titles=()=>[t('Tổng quan','Overview'),t('Khách hàng','Clients'),t('Lịch tư vấn','Calendar')+(model&&pending().length?' ('+pending().length+')':''),'Email',t('Hồ sơ','Profile'),t('Cửa hàng & Học viện','Store & Academy')]
 const names=()=>({reminder24:t('Nhắc trước 24 giờ','24h reminder'),reminder1:t('Nhắc trước 1 giờ','1h reminder'),soon:t('Nhắc trước 10 phút','10m reminder'),new:t('Mới','New'),contacted:t('Đã liên hệ','Contacted'),quoted:t('Đã báo giá','Quoted'),closed:t('Đã đóng','Closed'),open:t('Còn trống','Open'),booked:t('Đã đặt','Booked'),cancelled:t('Đã hủy','Cancelled'),accepted:t('Dịch vụ đã nhận','Provider accepted'),failed:t('Lỗi','Failed'),waiting:t('Chờ gửi','Queued'),sending:t('Đang gửi','Sending'),skipped:t('Bỏ qua','Skipped'),request:t('Báo giá','Quote'),admin:t('Quản trị','Admin'),client:t('Khách','Client')})
 const nameOf=k=>names()[k]||esc(k)
 const badge=k=>'<span class="badge '+esc(k)+'">'+nameOf(k)+'</span>'
@@ -19,6 +19,7 @@ function portal(){
  el('title').textContent=titles()[tab];el('edit').hidden=tab!==4
  el('tabs').innerHTML=titles().map((s,i)=>button('tab'+i,s,i===tab?'sel':'')).join('')+button('refresh','↻ '+t('Làm mới','Refresh'))+'<button id="exit" data-act="out">'+t('Đăng xuất','Sign out')+'</button>'
  const page=el('page')
+ if(tab===5){sales();return}
  if(tab===4){page.innerHTML='';return}
  if(!model){page.innerHTML=hint(t('Đang tải…','Loading…'));if(!loading)refresh();return}
  page.innerHTML=[overview,clients,calendar,mailbox][tab]()

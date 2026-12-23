@@ -1,32 +1,18 @@
-# HT Quality Consulting V6 | Combined V5 and V6 upgrade
+# HTQC V7 + V8 | Cửa hàng tài liệu và Henry Quality Academy
 
-## Install over V4.2
+## Cài đặt từ V6
 
-1. Back up Supabase and retain the current Worker revision. For an existing 4.2 project run only supabase/05-06-contact.sql in the Supabase SQL Editor. Check for “HTQC V6 ready”. If upgrading from 4.0 or 4.1, run supabase/04-calendar.sql first. Do not rerun earlier scripts after the new migration.
-2. Extract this archive and merge its contents at the root of the existing Worker repository. Include dist/contact.js, both pages, dist/admin, the Worker modules, and the existing assets. Keep your current deployment settings. Deploy the full Worker through the existing Git integration or run npx wrangler deploy in the extracted root. Do not publish the ZIP or use a static-only deployment.
-3. Keep SUPABASE_URL, SUPABASE_SECRET_KEY, SUPABASE_PUBLISHABLE_KEY, ADMIN_USER_ID, existing Turnstile settings if used, and the Resend settings ADMIN_EMAIL, MAIL_FROM and RESEND_API_KEY. Check the scheduled trigger */5 * * * *. No messaging platform API keys are required. Refresh both pages after deploying.
-4. Test a quote with an email and a phone number you control. Check the method and number in Clients, accept a proposed time through Calendar, inspect the Email queue and confirm delivery in Resend. Test a new Customer chooses slot, confirm it shows no private number before booking and cancel your test calls. Check real devices before directing customers to app links.
+1. Sao lưu cơ sở dữ liệu và phiên bản Worker đang chạy. Chạy tệp riêng HTQC-V7-V8.sql trong Supabase SQL Editor. Kiểm tra kết quả HTQC V8 ready. Tệp này tạo bảng và chèn 4 tài liệu, 1 khóa học ở chế độ Sắp mở bán. Chạy lại không ghi đè dữ liệu đã chỉnh sửa. Nếu muốn danh mục trống, chỉ chạy supabase/07-08-commerce.sql thay cho tệp riêng. Không đưa SQL chứa tài liệu mẫu hoặc sản phẩm lên GitHub.
+2. Supabase → Authentication → URL Configuration. Thêm chính xác https://TEN-MIEN-CUA-ANH/learn/?view=mine vào Redirect URLs cho từng tên miền. Bật đăng nhập Email, cho phép khách mới tạo tài khoản, dùng mẫu Magic Link với {{ .ConfirmationURL }}. Cấu hình SMTP gửi email cho khách thật và kiểm thử bằng địa chỉ ngoài nhóm dự án. Nếu đã có cấu hình xác thực riêng, đối chiếu trước khi thay đổi. Tham khảo https://supabase.com/docs/guides/auth/auth-email-passwordless
+3. Giải nén ZIP webapp. Đưa nội dung thư mục gốc vào kho V6, gồm commerce.mjs, worker.mjs, dist/learn, dist/admin và các tệp còn lại. Triển khai Cloudflare Worker qua Git hoặc npx wrangler deploy. Không triển khai riêng dist. Giữ SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY, ADMIN_USER_ID, thông số Resend và lịch chạy V6. Tài khoản quản trị cần email đã xác nhận. Xem V6-guide.md cho chức năng đặt lịch.
+4. Mở /admin/ → Cửa hàng & Học viện. Lưu hướng dẫn chuyển khoản gồm ngân hàng, người nhận, số tài khoản và cách liên hệ. Chỉ nhập thông tin được phép chia sẻ cho mọi tài khoản đã đăng nhập. Đơn hàng tự hiển thị mã HTQC-xxxxxxxx. Chọn Tải để kiểm tra cho từng tệp. Kiểm tra và thay nội dung mẫu theo nhu cầu trước khi mở bán. Đặt giá VND và chọn Đang bán. Giá 0 cấp quyền miễn phí ngay lập tức. Bản nháp ẩn hoàn toàn. Sắp mở bán chỉ hiện mô tả.
+5. Dùng một tài khoản khách thử tại /learn/. Sau khi mở liên kết email, chọn lại sản phẩm trong tab Tài liệu hoặc Henry Quality Academy. Chọn mua, kiểm tra số tiền và mã đơn trong Tủ sách. Xác minh khách chưa thể tải trước khi duyệt. Quản trị viên đối chiếu giao dịch thực tế, mã, số tiền và email trước khi bấm Đã nhận tiền · Cấp quyền. Không duyệt theo ảnh chụp giao dịch. Khách làm mới Tủ sách để tải hoặc học. Kiểm tra cả đơn miễn phí, hủy đơn và thu hồi quyền.
+6. Thông báo đơn mới cho admin và thông báo duyệt cho khách qua Resend nếu đã cấu hình. Kiểm tra trạng thái tại trang quản trị vì các thư này không có hàng đợi gửi lại. Email đăng nhập do Supabase Auth xử lý riêng. Không tích hợp tự động trừ tiền, đối soát, hoàn tiền hay xuất hóa đơn.
 
-## V5 | Contact preferences
+## Quản trị tài liệu và khóa học
 
-Quote requests accept Email, Phone, WhatsApp, Zalo, Viber and Video meeting. Email remains mandatory for receipts. The four call options require the customer's phone number. Vietnamese numbers beginning with a single 0 are converted to +84. Use +country code for other countries. Format checks cannot verify account ownership or app registration.
-
-## V6 | Calendar and client tools
-
-- Customer chooses lets the customer select one of the four call options. Henry calls the customer. For a fixed phone or app slot, leave Henry’s number blank for the same callback workflow. If you explicitly provide your business number, whoever books that slot will receive it in their confirmation email. Avoid publishing private numbers. Only video needs a secure meeting URL.
-- Calendar → Pending shows customer proposals. Check the date, method and callback number, then accept. Customer details are prefilled. For an email-only lead, agree on a method and enter it before confirming. Clients also supports manual dates for earlier requests. Public slot bookings still confirm immediately. Appointments last 30 minutes, use Vietnam time in admin, and cannot overlap.
-- Overview shows your next consultation, today’s count and pending requests. Clients supports channel filters and phone search. App links open manually and depend on device support, privacy settings and installed apps. Copy the number if a link fails. No app messages are sent automatically.
-- Admin email reminders are queued at future 24-hour and 1-hour milestones, or 10 minutes ahead for bookings made more than 10 and up to 60 minutes before start. Later bookings receive confirmation only. The scheduler runs every five minutes. Cancel via Calendar to suppress remaining reminders. Closing a lead does not cancel the appointment.
-- Refresh for new requests. The portal loads up to 1,000 recent inquiries, 1,000 slots and 300 email jobs. Existing video reservations and their reminder jobs are retained.
-
-## Hướng dẫn nhanh
-
-Trên phiên bản 4.2, chạy duy nhất supabase/05-06-contact.sql trước khi triển khai toàn bộ Worker. Giữ nguyên cấu hình Supabase, Resend và lịch chạy tự động 5 phút.
-
-Trong Lịch tư vấn → Mở lịch tư vấn, chọn Khách tự chọn để khách nhập số và chọn điện thoại, WhatsApp, Zalo hoặc Viber. Nếu chọn một hình thức cụ thể, để trống số của Henry để gọi cho khách. Nếu nhập số của Henry, người đặt lịch sẽ nhận số đó qua email. Chỉ hình thức họp video yêu cầu link HTTPS.
-
-Vào Đề xuất chờ duyệt để kiểm tra ngày giờ và xác nhận. Trong Khách hàng, lọc theo hình thức liên hệ, mở ứng dụng hoặc sao chép số. Email nhắc lịch được gửi tự động cho quản trị viên. Việc liên hệ qua các ứng dụng do Henry chủ động thực hiện.
-
-## Local checks
-
-Use Node 24 with @electric-sql/pglite 0.6.4 and jsdom 31.3.0 installed for tests only. Run node tests/calendar.cjs, node tests/contacts.mjs, node tests/mail.mjs and node tests/ui.cjs. Tests use simulated contacts, no live network or email.
+- Mỗi đơn có một sản phẩm. Hỗ trợ PDF, DOCX, XLSX, PPTX, ZIP tối đa 5 MiB mỗi tệp. Tệp được lưu trong bảng riêng của Supabase. Kiểm tra nội dung và quyền sử dụng trước khi đăng. Không đưa tài liệu có thông tin khách hàng lên cửa hàng.
+- Chọn Academy khi tạo sản phẩm. Nhập nội dung từng bài, liên kết HTTPS video tùy chọn, câu hỏi, ba phương án và đáp án đúng. Mỗi khóa có 1–60 bài. Bài sau mở khi trả lời đúng. Video mở ở trang bên ngoài, đường dẫn có thể chia sẻ. Nếu cần giới hạn người xem, cấu hình quyền ở dịch vụ video.
+- Đơn giữ phiên bản lúc đặt, kể cả đơn đang chờ. Thay đổi sản phẩm áp dụng cho đơn mới. Thu hồi quyền ngăn lượt truy cập tiếp theo, không xóa tệp đã tải. Nếu thay đổi tài khoản ngân hàng, đối chiếu các đơn đang chờ trước vì hướng dẫn dùng chung.
+- Bộ mẫu tiếng Việt phục vụ biên tập và đào tạo, chưa được phê duyệt tại cơ sở. Sử dụng dữ liệu giả để kiểm tra công thức trước khi đưa vào công việc. Giao diện hỗ trợ Việt/Anh, nội dung theo ngôn ngữ người đăng.
+- Kiểm thử cục bộ với Node 24, @electric-sql/pglite 0.6.4 và jsdom 31.3.0. Chạy node tests/sales.cjs, node tests/shop.cjs, node tests/access.mjs và các bài kiểm thử V6. Không cần cài các gói này để chạy Worker.

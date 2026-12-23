@@ -30,3 +30,5 @@
 #page .slotform .connection [hidden]{display:none!important}
 #page #slotform .primary{margin-left:auto;background:#0067a3;color:white}
 @media(max-width:650px){.agenda{grid-template-columns:1fr 1fr;gap:12px;padding:16px}.agenda>div{grid-column:1/-1}.agenda>button{padding:6px;border:0;border-top:1px solid #ffffff44}.agenda strong{font-size:17px}.agenda b{font-size:23px}#page #slotform .primary{width:100%}#page .filters select{max-width:100%}}
+#sales .unit{margin:20px 0;padding:18px;min-width:0;border:1px solid #b8d5e8;border-radius:12px}
+#sales .card{padding:22px;overflow-wrap:anywhere}#sales #editor{scroll-margin-top:100px}#sales .unit textarea{min-height:200px}#sales #curriculum{margin-bottom:20px}

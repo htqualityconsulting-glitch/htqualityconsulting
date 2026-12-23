@@ -50,3 +50,6 @@ dialog{width:min(590px,96vw);padding:24px 30px}
 .connection :focus-visible{outline:2px solid #006daf;outline-offset:1px}
 #panel .connection{margin-bottom:15px}
 .timeList button{white-space:normal}
+.gateways{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding-top:40px}.gateways a{padding:26px;color:#084d79;background:#eaf6ff;border-radius:16px;font-size:14px}.gateways a+a{color:white;background:#103c5b}.gateways strong{display:block;font:26px HTSerif;margin:10px 0}.gateways small{letter-spacing:1.4px;font-weight:bold}.gateways a:hover{outline:2px solid #f78d33}
+@media(max-width:760px){.gateways{grid-template-columns:1fr}}
+@media(min-width:1121px){.bar nav{gap:14px}.bar nav a{font-size:14px}}
