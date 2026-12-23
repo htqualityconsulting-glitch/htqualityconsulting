@@ -9,7 +9,7 @@ export function database(env){
  return async (path,body,method=body?'POST':'GET')=>{
  const res=await fetch(url+'/rest/v1/'+path,{method,headers:{...headers,Prefer:'return=representation','Cache-Control':'no-cache'},redirect:'manual',...(body?{body:JSON.stringify(body)}:{})})
  const data=await res.json().catch(()=>null)
- if(!res.ok)throw Error(data?.message==='SLOT_TAKEN'||res.status===409?'CONFLICT':data?.message==='LIMIT_REACHED'?'LIMIT':'DATABASE')
+ if(!res.ok)throw Error(data?.code==='23P01'||data?.message==='SLOT_TAKEN'||res.status===409?'CONFLICT':data?.message==='LIMIT_REACHED'?'LIMIT':'DATABASE')
  return data
  }
 }
@@ -45,8 +45,9 @@ export async function route(request,env,ctx){
  }
  if(path==='/api/inquiries'){
  if(d.website||d.consent!=='on'||!valid(d.client,90)||!valid(d.message,1200)||!valid(d.email,200)||!/^[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+$/.test(d.email)||!['vi','en'].includes(d.lang)||typeof d.service!=='string'||!/^[0-5]$/.test(d.service)||(d.slot!=null&&!id(d.slot)))return bad(400,'DATA')
+ if(d.proposed!=null&&(d.slot||typeof d.proposed!=='string'||!(Date.parse(d.proposed)>Date.now())||Date.parse(d.proposed)%900000))return bad(400,'TIME')
  if(!await human(env,request,d))return bad(403,'CHALLENGE')
- const ref=await db('rpc/ht_submit',{payload:{client:d.client.trim(),email:d.email,language:d.lang,service:services[d.service],message:d.message.trim(),slot:d.slot||null}})
+ const ref=await db('rpc/ht_submit',{payload:{client:d.client.trim(),email:d.email,language:d.lang,service:services[d.service],message:d.message.trim(),slot:d.slot||null,proposed:d.proposed?new Date(d.proposed).toISOString():null}})
  if(!id(ref))throw Error()
  schedule()
  return json({saved:true,ref,mail:!!mailReady(env)},201)
@@ -63,13 +64,19 @@ export async function route(request,env,ctx){
  const [views,slots,outbox,leads]=await Promise.all([
  db('ht_daily?day=gte.'+since+'&order=day.asc'),
  db('ht_slots?order=starts.desc&limit=1000'),
- db('ht_outbox?select=id,event,recipient,created_at,attempts,state,result,ht_inquiries(client,email)&order=created_at.desc&limit=300'),
+ db('ht_outbox?select=id,event,due,recipient,created_at,attempts,state,result,ht_inquiries(client,email)&order=created_at.desc&limit=300'),
  db('ht_inquiries?select=*,ht_slots(starts,state,meeting)&order=created_at.desc,id.asc&limit=1000')])
  return json({views,slots,outbox,leads,mail:!!mailReady(env),shield:!!(env.TURNSTILE_SECRET&&env.TURNSTILE_SITE_KEY)})
  }
  if(d.action==='update'&&id(d.id)&&['new','contacted','quoted','closed'].includes(d.status)&&typeof d.notes==='string'&&d.notes.length<=2000){
  const rows=await db('ht_inquiries?id=eq.'+d.id,{status:d.status,notes:d.notes.trim()},'PATCH')
  return rows.length?json({ok:true}):bad(404,'NOT_FOUND')
+ }
+ if(d.action==='accept'&&id(d.id)){
+ const start=Date.parse(d.starts)
+ if(!(start>Date.now())||start%900000||!valid(d.meeting,1000)||!/^https:\/\/[a-z0-9.-]+\//i.test(d.meeting)||/\s/.test(d.meeting)||!URL.canParse(d.meeting))return bad(400,'TIME')
+ if(!await db('rpc/ht_accept',{rid:d.id,requested:new Date(start).toISOString(),link:d.meeting}))return bad(409,'CONFLICT')
+ schedule();return json({ok:true})
  }
  if(d.action==='slot'){
  const start=Date.parse(d.starts)

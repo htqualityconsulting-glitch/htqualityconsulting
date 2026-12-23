@@ -41,3 +41,4 @@ dialog{width:min(590px,96vw);padding:24px 30px}
 #panel form>label:nth-child(2),#panel form>label:nth-child(3){display:block}
 #panel p{margin:10px 0}
 @media(max-width:540px){dialog{padding:16px}#booking .paper{padding:15px}.preference{padding:8px}.pickrow{grid-template-columns:1fr}#panel input,#panel select,#panel textarea{font-size:16px}#times .days{gap:2px}}
+.brand img{width:min(182px,42vw);height:auto;display:block}@media(max-width:1120px){.brand img{width:min(146px,43vw)}}

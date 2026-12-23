@@ -51,6 +51,7 @@ form.onsubmit=async e=>{
 e.preventDefault();let data=Object.fromEntries(new FormData(form));data.lang=vi?'vi':'en'
 const preferred=preference?preference():''
 if(preferred===null)return
+if(preferred)data.proposed=$('#prefTime').value
 data.message=[preferred,data.message.trim()].filter(Boolean).join('\n\n')||services[data.service][1]
 const url='mailto:'+mail+'?subject='+encodeURIComponent(services[data.service][1])+'&body='+encodeURIComponent(data.client+' • '+data.email+'\n\n'+data.message)
 if(slot)data.slot=slot.id
@@ -68,9 +69,9 @@ if(!r.ok||!j.saved){
 const ref=j.ref.slice(0,8).toUpperCase()
 form.replaceChildren()
 const info=document.createElement('p');info.setAttribute('role','status')
-info.textContent=(slot?t('Booking confirmed','Đã đặt lịch')+' · '+showTime(slot)+' '+$('#zone').value:t('Request received','Đã nhận yêu cầu'))+' · #'+ref+'. '+(j.mail?t('A confirmation email has been queued.','Thư xác nhận đã được xếp hàng gửi.'):t('Henry will follow up by email.','Henry sẽ liên hệ qua email.'))
+info.textContent=(slot?t('Booking confirmed','Đã đặt lịch')+' · '+showTime(slot)+' '+$('#zone').value:t('Request received','Đã nhận yêu cầu'))+' · #'+ref+'. '+(j.mail?t('An email receipt has been queued.','Biên nhận đã được xếp hàng gửi.'):t('Henry will follow up by email.','Henry sẽ liên hệ qua email.'))
 form.append(info)
-if(preferred){const summary=document.createElement('p');summary.className='when';summary.style.whiteSpace='pre-line';summary.textContent=preferred;form.append(summary)}
+if(preferred){const summary=document.createElement('p');summary.className='when';summary.style.whiteSpace='pre-line';summary.textContent=preferred+t(' · Pending approval',' · Chờ duyệt');form.append(summary)}
 if(slot){calendarFile(slot,services[data.service][1]);loadSlots()}
 }
 catch{if(slot)loadSlots();if(widget!=null)turnstile.reset(widget);status.innerHTML=t('Could not verify. Check with Henry before retrying. ','Chưa xác nhận được. Hãy liên hệ Henry trước khi thử lại. ')+'<a class="link" href="'+url+'">'+t('Use email','Gửi email')+'</a>';send.disabled=false}
