@@ -15,10 +15,24 @@ services=[
 [factory,t('Audit readiness','Chuẩn bị đánh giá'),t('Walk through documents with your team to identify missing evidence and prioritize work ahead of an audit.','Cùng nhóm rà soát tài liệu, xác định bằng chứng còn thiếu và ưu tiên công việc trước kỳ đánh giá.')],
 [people,t('QA & QC training','Đào tạo QA & QC'),t('Practice investigation and review skills through remote workshops built around realistic cases.','Rèn kỹ năng điều tra và rà soát hồ sơ qua các buổi học trực tuyến với tình huống mô phỏng.')]]
 let cta=t('Request a quote','Yêu cầu báo giá')
-$('nav').innerHTML=['home','services','about'].map((s,i)=>'<a href="#'+s+'">'+t(['Home','Services','About Henry'],['Trang chủ','Dịch vụ','Về Henry'])[i]+'</a>').join('')
-$('nav').innerHTML+='<a href="/library/">'+t('Library','Thư viện')+'</a><a href="/findings/">'+t('Findings','Thanh tra')+'</a><a href="/learn/">'+t('Store','Tài liệu')+'</a><a href="/learn/?view=academy">Academy</a>'
+const links=[
+ ['home','#home','Home','Trang chủ','M3 10.5 12 3l9 7.5M5 9v11h5v-6h4v6h5V9'],
+ ['services','#services','Services','Dịch vụ','M4 7h16q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V9q0-2 2-2M8 7V4h8v3M2 11q10 5 20 0M12 12v3'],
+ ['about','#about','About Henry','Về Henry','M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21q0-7 8-7t8 7M9 15l3 4 3-4'],
+ ['library','/library/','Regulatory Library','Thư viện quy định','M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15M5 8l4 1m-4 3 4 1m6-4 4-1m-4 5 4-1'],
+ ['findings','/findings/','Inspection Findings','Phát hiện thanh tra','M9 4H5q-2 0-2 2v14h8M15 4h3v4M9 2h6v4H9zM6 10h4m-4 4h2m12 1a5 5 0 1 1-10 0 5 5 0 1 1 10 0m-1.4 3.6L22 22m-9-7 1.4 1.4L17 14'],
+ ['store','/learn/','Store','Tài liệu','M4 8h16l1 13H3L4 8zm4 2V7a4 4 0 0 1 8 0v3'],
+ ['academy','/learn/?view=academy','Academy','Học viện','M1 9l11-5 11 5-11 5L1 9zm5 3v5q6 5 12 0v-5m4-2v7']
+]
+const nav=$('nav')
+nav.setAttribute('aria-label',t('Main navigation','Điều hướng chính'))
+nav.innerHTML=links.map(([id,url,en,vn,path],i)=>{
+ const featured=i===3||i===4
+ const sub=i===3?'DAV · ISO · GMP · FDA':t('FDA 483 · Warning letters','FDA 483 · Thư cảnh báo')
+ return '<a class="way '+id+(featured?' focusWay':'')+'" href="'+url+'"><span class="glyph">'+icon(path,featured?27:22)+'</span><span class="wayLabel">'+t(en,vn)+(featured?'<small>'+sub+'</small>':'')+'</span>'+(featured?icon('M6 18 18 6M6 6h12v12',16):'')+'</a>'
+}).join('')
+$('.bookTop').innerHTML=icon('M3 6h18v15H3zM3 10h18M7 3v5m10-5v5M7 14h2m3 0h2m3 0h.2M7 17h2m3 0h2')+t('Book a consultation','Đặt lịch tư vấn')
 $('#gateways').innerHTML='<a href="/learn/"><small>HTQC · '+t('RESOURCES','TÀI LIỆU')+'</small><strong>'+t('QA & QC templates','Biểu mẫu QA & QC')+' ↗</strong>SOP · CAPA · OOS · Excel Dashboard</a><a href="/learn/?view=academy"><small>'+t('ONLINE COURSES','KHÓA HỌC TRỰC TUYẾN')+'</small><strong>Henry Quality Academy ↗</strong>'+t('Case studies and practice quizzes','Tình huống thực tế và câu hỏi ôn tập')+'</a>'
-$('#gateways').insertAdjacentHTML('afterbegin','<a href="/library/"><small>'+t('REGULATORY UPDATES','CẬP NHẬT QUY ĐỊNH')+'</small><strong>'+t('Regulatory library','Thư viện quy định')+' ↗</strong>DAV · ISO · EU GMP · EAEU GMP · FDA</a><a href="/findings/"><small>'+t('FDA INSPECTIONS','THANH TRA FDA')+'</small><strong>'+t('Inspection findings','Phát hiện thanh tra')+' ↗</strong>'+t('Form 483 • Warning letters • Self-audit questions','Form 483 • Thư cảnh báo • Câu hỏi tự đánh giá')+'</a>')
 $('#lang').innerHTML=icon(world)+t('EN','VI')+icon('m6 9 6 6 6-6',14)
 $('#lang').title=t('Tiếng Việt','English')
 $('aside .quote').innerHTML=cta+arrow
@@ -90,9 +104,16 @@ catch{if(slot)loadSlots();if(widget!=null)turnstile.reset(widget);status.innerHT
 box.addEventListener('close',()=>{if(widget!=null&&window.turnstile){turnstile.remove(widget);widget=null}})
 $('#close').onclick=()=>box.close()
 $('#lang').onclick=()=>{vi=!vi;localStorage.htLang=vi?'vi':'en';render()}
-$('#menu').onclick=()=>$('#menu').setAttribute('aria-expanded',$('nav').classList.toggle('show'))
-$('header').addEventListener('click',e=>{if(!e.target.closest('#menu')){$('nav').classList.remove('show');$('#menu').setAttribute('aria-expanded','false')}})
-function highlight(){let id='home';for(let s of ['services','sample','about'])if($('#'+s).getBoundingClientRect().top<=innerHeight*.45)id=s;document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+id))}
+function highlight(){
+ let id='home'
+ for(const s of ['services','sample','about','booking'])if($('#'+s).getBoundingClientRect().top<=innerHeight*.4)id=s
+ if(id==='sample')id='services'
+ document.querySelectorAll('.compass a,.bookTop').forEach(a=>{
+ const on=a.hash==='#'+id
+ a.classList.toggle('active',on)
+ if(on)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')
+ })
+}
 window.addEventListener('scroll',highlight,{passive:true});render()
 fetch('/api/inquiries',{cache:'no-store'}).then(r=>r.json()).then(x=>{online=x.ready===true;challengeKey=x.siteKey||""}).catch(()=>{})
 

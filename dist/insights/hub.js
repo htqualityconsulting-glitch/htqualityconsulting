@@ -23,9 +23,10 @@ function init(){
  draw()
 }
 function draw(){
- const lib=t('Regulatory library','Thư viện quy định'),find=t('Inspection findings','Phát hiện thanh tra')
+ const lib=t('Regulatory Library','Thư viện quy định'),find=t('Inspection Findings','Phát hiện thanh tra')
  document.documentElement.lang=vi?'vi':'en';document.title=(cases?find:lib)+' | HT Quality Consulting'
  $('#nav').innerHTML='<a href="'+href('library')+'" class="'+(!cases?'on':'')+'">'+lib+'</a><a href="'+href('findings')+'" class="'+(cases?'on':'')+'">'+find+'</a>'
+ $('#nav .on').setAttribute('aria-current','page')
  $('#lang').textContent=vi?'EN':'VI'
  $('#academy').textContent=t('Academy ↗','Học viện ↗')
  $('#hero').innerHTML='<div><small class="kicker">HTQC &nbsp; / &nbsp; '+t('QUALITY INTELLIGENCE','THÔNG TIN CHẤT LƯỢNG')+'</small><h1>'+(cases?find:lib)+'</h1><p>'+(cases?t('Read selected FDA observations and warning letters. Use the review questions to check your own quality system.','Xem các quan sát và thư cảnh báo chọn lọc của FDA. Dùng câu hỏi gợi ý để tự đánh giá hệ thống chất lượng.'):t('Find official sources and see which changes deserve a closer look from your QA and QC teams.','Tra cứu văn bản chính thức và những thay đổi cần nhóm QA, QC xem xét.'))+'</p></div><aside><small>'+t('EDITORIAL REVIEW','RÀ SOÁT NỘI DUNG')+'</small><strong>'+fmt(reviewed)+'</strong><a href="'+href(cases?'library':'findings')+'">'+(cases?lib:find)+' →</a></aside>'

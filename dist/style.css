@@ -54,3 +54,88 @@ dialog{width:min(590px,96vw);padding:24px 30px}
 @media(max-width:760px){.gateways{grid-template-columns:1fr}}
 @media(min-width:1121px){.bar nav{gap:14px}.bar nav a{font-size:14px}}
 .gateways a:nth-child(3){color:#084d79;background:#eaf6ff}.gateways a:nth-child(2){background:#065965}.gateways a:first-child{background:#e0f5f4;color:#095950}@media(min-width:1121px) and (max-width:1320px){.bar nav{gap:10px}.bar nav a{font-size:13px}.bar .brand img{width:145px}.bar aside{gap:10px}}
+
+/* V12 public homepage */
+html:has(.ht-home){scroll-padding-top:185px}
+.ht-home header{background:linear-gradient(#fff 46%,#f5f8fc);box-shadow:0 3px 22px #001d3610;border:0}
+.ht-home .bar,.compass.wrap{width:min(94%,1310px)}
+.ht-home .bar{height:78px}
+.ht-home .bar aside{gap:22px}
+.ht-home .bar .brand img{width:165px}
+.ht-home .quote.dark{background:#092f51;border-radius:30px}
+.bookTop,.ht-home #lang{display:flex;align-items:center;gap:9px;font-weight:600;color:#144363;font-size:14px}
+.bookTop{padding-right:21px;border-right:1px solid #d4e1ec}
+.bookTop:hover,.bookTop.active{color:#00736c}
+.compass.wrap{display:grid;grid-template-columns:.86fr 1fr 1.16fr 2.03fr 2.08fr .86fr 1.04fr;gap:clamp(7px,.75vw,12px);padding:1px 0 15px}
+.compass .home{--ink:#12365e;--tint:#e7eff9}
+.compass .services{--ink:#006c64;--tint:#def6f1}
+.compass .about{--ink:#644894;--tint:#f0eaff}
+.compass .library{--ink:#075994;--tint:#e4f3ff;--glow:#097fb8}
+.compass .findings{--ink:#964006;--tint:#fff0dd;--glow:#cc5b10}
+.compass .store{--ink:#963751;--tint:#ffe9ef}
+.compass .academy{--ink:#3d4b9a;--tint:#e9edff}
+.compass .way{position:relative;display:flex;align-items:center;justify-content:center;gap:9px;min-width:0;height:75px;padding:8px;border-radius:15px;background:linear-gradient(130deg,#fff,var(--tint));border:1px solid color-mix(in srgb,var(--ink) 15%,white);color:var(--ink);font-size:clamp(13px,1vw,15px);font-weight:600;line-height:1.35;box-shadow:0 3px 6px #153b6110;overflow:hidden;isolation:isolate;transition:transform .2s,box-shadow .2s}
+.way .glyph{display:grid;place-items:center;flex:none}
+.wayLabel{min-width:0}
+.compass .way.active,.compass .focusWay{color:white;background:linear-gradient(113deg,var(--ink) 12%,var(--glow,#235782));border-color:transparent;box-shadow:0 4px 9px color-mix(in srgb,var(--ink) 18%,transparent)}
+.compass .focusWay{justify-content:flex-start;padding:10px clamp(10px,1.1vw,19px);font-size:clamp(15px,1.12vw,17px);font-weight:700;gap:11px}
+.focusWay:before,.compass .way.active:before{content:'';position:absolute;z-index:-1;inset:-40% -18% -124% 24%;background:repeating-radial-gradient(ellipse at right center,transparent 0 8px,#ffffff2b 9px,transparent 10px);transform:rotate(-32deg);mask-image:linear-gradient(90deg,transparent,#000)}
+.focusWay .glyph{width:42px;height:42px;background:#ffffff18;border:1px solid #ffffff54;border-radius:13px}
+.focusWay small{display:block;margin-top:4px;font-size:11px;font-weight:500;color:#fff;opacity:.94;line-height:1.5}
+.focusWay>svg{margin-left:auto}
+.compass .way.active:after{content:'';position:absolute;bottom:0;height:3px;width:30%;background:#92f6e5;border-radius:4px}
+.compass .way:hover{transform:translateY(-3px);box-shadow:0 7px 15px color-mix(in srgb,var(--ink) 22%,transparent)}
+.ht-home header :is(a,button):focus-visible{outline:3px solid #0a6fa8;outline-offset:3px}
+.ht-home #intro{padding:clamp(48px,4.7vw,90px) 0}
+.ht-home #gateways a:first-child{background:linear-gradient(115deg,#fff5f7,#ffe7ef);color:#852445}
+.ht-home #gateways a:last-child{background:linear-gradient(115deg,#243567,#49469d);color:white}
+@media(max-width:1250px){
+.compass .way:not(.focusWay){flex-direction:column;gap:5px}
+.compass .focusWay>svg{display:none}
+.compass .focusWay{gap:8px;font-size:14px}
+.compass .focusWay .glyph{width:35px;height:38px}
+.compass .focusWay .glyph svg{width:23px}
+}
+@media(max-width:1040px){
+.compass.wrap{grid-template-columns:repeat(10,1fr);gap:7px;padding-bottom:10px}
+.compass .way:not(.focusWay){grid-column:span 2;height:48px;flex-direction:row;font-size:13px}
+.compass .way.focusWay{grid-column:span 5;grid-row:2;height:63px;padding:7px 16px;gap:13px;font-size:16px}
+.compass .focusWay>svg{display:block}
+.ht-home .bar{height:68px}
+html:has(.ht-home){scroll-padding-top:201px}
+}
+@media(max-width:760px){
+.ht-home .bar .brand img{width:min(36vw,145px)}
+.ht-home .bar aside{gap:10px}
+.bookTop{font-size:12px;gap:5px;padding-right:10px}
+.ht-home #lang{font-size:13px;gap:4px}
+.compass .way:not(.focusWay){height:56px;flex-direction:column;gap:3px;border-radius:10px;padding:3px;font-size:clamp(10px,2.75vw,13px)}
+.compass .way:not(.focusWay) svg{width:19px;height:19px}
+.compass .way.focusWay{font-size:14px;padding:6px 10px;gap:8px;border-radius:11px}
+.compass .focusWay>svg{display:none}
+.ht-home #intro{padding:40px 0}
+.ht-home header{position:relative}
+html:has(.ht-home){scroll-padding-top:10px}
+}
+@media(max-width:545px){
+.compass.wrap{gap:5px}
+.compass .way.focusWay{height:66px;font-size:clamp(13px,3.6vw,16px);padding:6px 9px;justify-content:center}
+.focusWay .wayLabel{max-width:12ch;text-wrap:balance}
+.focusWay small{display:none}
+.compass .focusWay .glyph{width:31px;height:34px;border-radius:9px}
+.compass .focusWay .glyph svg{width:21px}
+}
+@media(max-width:370px){
+.ht-home .bar aside{gap:6px}.bookTop{padding-right:6px;font-size:11px}.bookTop svg{display:none}
+.compass.wrap{gap:4px}.compass .way:not(.focusWay){font-size:9.8px;padding:1px}
+}
+@media(prefers-reduced-motion:reduce){.compass .way:hover{transform:none}.compass .way{transition:none}}
+@media(max-width:760px){
+.compass .way:not(.focusWay){text-align:center;padding-inline:1px}
+.compass .way:not(.focusWay) .wayLabel{line-height:1.22}
+.compass .way.about .wayLabel{font-size:clamp(10px,2.47vw,13px)}
+}
+@media(max-width:370px){
+.compass .way:not(.focusWay){height:62px}
+}
+@media(max-height:560px){.ht-home header{position:relative}html:has(.ht-home){scroll-padding-top:8px}}
