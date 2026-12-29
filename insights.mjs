@@ -30,7 +30,7 @@ export function extract(html,kind){
  }
  return rows
 }
-async function check(kind){
+export async function check(kind){
  try{
  const res=await fetch(sources[kind],{redirect:'error',signal:AbortSignal.timeout(9000),headers:{Accept:'text/html'}})
  if(!res.ok)throw Error()

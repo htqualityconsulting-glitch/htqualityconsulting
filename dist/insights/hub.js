@@ -1,15 +1,15 @@
 (()=>{
 const $=s=>document.querySelector(s),e=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const inline=document.body.hasAttribute('data-preview')
-let vi=false,marked=new Set(),remote=null
+let reviewed='2026-12-29',vi=false,marked=new Set(),remote=null
 try{vi=localStorage.htLang==='vi';marked=new Set(JSON.parse(localStorage.htSaved||'[]'))}catch{}
 let cases=document.body.dataset.view==='findings',tab='',group='',q='',saved=false,order='new'
 const t=(a,b)=>vi?b:a
-const words={'Reference':'Tài liệu','Update':'Cập nhật','Warning Letter':'Thư cảnh báo','483':'Form 483','Sterility':'Vô trùng','Monitoring':'Giám sát','Equipment':'Thiết bị','Materials':'Nguyên liệu','Facilities':'Nhà xưởng','Data integrity':'Toàn vẹn dữ liệu','Oversight':'Giám sát chất lượng','Published':'Công bố','Effective':'Có hiệu lực','Adopted':'Thông qua','Applicable':'Áp dụng'}
+const words={Other:'Khác',Validation:'Thẩm định',Laboratory:'Phòng kiểm nghiệm',Updated:'Cập nhật','Reference':'Tài liệu','Update':'Cập nhật','Warning Letter':'Thư cảnh báo','483':'Form 483','Sterility':'Vô trùng','Monitoring':'Giám sát','Equipment':'Thiết bị','Materials':'Nguyên liệu','Facilities':'Nhà xưởng','Data integrity':'Toàn vẹn dữ liệu','Oversight':'Giám sát chất lượng','Published':'Công bố','Effective':'Có hiệu lực','Adopted':'Thông qua','Applicable':'Áp dụng'}
 const tr=k=>k==='483'?'Form 483':vi?words[k]||k:k
 const fmt=x=>new Date(x+'T00:00:00Z').toLocaleDateString(vi?'vi-VN':'en-GB',{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'})
 const normal=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d')
-const groups=()=>cases?[...new Set(records.filter(x=>x.ask).map(x=>x.group))]:['ISO','EU GMP','EAEU GMP','FDA']
+const groups=()=>cases?[...new Set(records.filter(x=>x.ask).map(x=>x.group))]:['ISO','EU GMP','EAEU GMP','FDA','PIC/S']
 const home='https://htqualityconsulting.htqualityconsulting.workers.dev'
 const href=slug=>inline?'#'+slug:'/'+slug+'/'
 const external=(url,label)=>'<a class="external" href="'+e(url)+'" target="_blank" rel="noopener noreferrer">'+e(label)+' ↗</a>'
@@ -17,7 +17,7 @@ const by=k=>records.find(x=>x.id===k)
 function init(){
  const p=new URLSearchParams(location.search)
  tab=p.get('type')||'';q=p.get('q')||'';group=p.get('group')||''
- if(!groups().includes(group))group=''
+ if(group.length>50)group=''
  if(!(cases?['483','Warning Letter']:['Update','Reference']).includes(tab))tab=''
  if(inline)cases=location.hash==='#findings'
  draw()
@@ -28,13 +28,13 @@ function draw(){
  $('#nav').innerHTML='<a href="'+href('library')+'" class="'+(!cases?'on':'')+'">'+lib+'</a><a href="'+href('findings')+'" class="'+(cases?'on':'')+'">'+find+'</a>'
  $('#lang').textContent=vi?'EN':'VI'
  $('#academy').textContent=t('Academy ↗','Học viện ↗')
- $('#hero').innerHTML='<div><small class="kicker">HTQC &nbsp; / &nbsp; '+t('QUALITY INTELLIGENCE','THÔNG TIN CHẤT LƯỢNG')+'</small><h1>'+(cases?find:lib)+'</h1><p>'+(cases?t('Read selected FDA observations and warning letters. Use the review questions to check your own quality system.','Xem các quan sát và thư cảnh báo chọn lọc của FDA. Dùng câu hỏi gợi ý để tự đánh giá hệ thống chất lượng.'):t('Find official sources and see which changes deserve a closer look from your QA and QC teams.','Tra cứu văn bản chính thức và những thay đổi cần nhóm QA, QC xem xét.'))+'</p></div><aside><small>'+t('EDITORIAL REVIEW','RÀ SOÁT NỘI DUNG')+'</small><strong>'+fmt('2026-12-29')+'</strong><a href="'+href(cases?'library':'findings')+'">'+(cases?lib:find)+' →</a></aside>'
+ $('#hero').innerHTML='<div><small class="kicker">HTQC &nbsp; / &nbsp; '+t('QUALITY INTELLIGENCE','THÔNG TIN CHẤT LƯỢNG')+'</small><h1>'+(cases?find:lib)+'</h1><p>'+(cases?t('Read selected FDA observations and warning letters. Use the review questions to check your own quality system.','Xem các quan sát và thư cảnh báo chọn lọc của FDA. Dùng câu hỏi gợi ý để tự đánh giá hệ thống chất lượng.'):t('Find official sources and see which changes deserve a closer look from your QA and QC teams.','Tra cứu văn bản chính thức và những thay đổi cần nhóm QA, QC xem xét.'))+'</p></div><aside><small>'+t('EDITORIAL REVIEW','RÀ SOÁT NỘI DUNG')+'</small><strong>'+fmt(reviewed)+'</strong><a href="'+href(cases?'library':'findings')+'">'+(cases?lib:find)+' →</a></aside>'
  $('#notice').innerHTML=cases?t('A Form 483 records investigators’ observations, not a final FDA determination. This selection is incomplete. See each source for context and check for later responses or closeout.','Form 483 ghi nhận quan sát của thanh tra viên, chưa phải kết luận cuối cùng của FDA. Danh sách chọn lọc. Xem hồ sơ gốc và kiểm tra phản hồi hoặc thư kết thúc sau đó.')+' '+external(by('s52').url,'FDA FAQ'):t('ISO links open the official catalogue. Full texts may require purchase. Check the edition, scope and effective date in the original source.','Liên kết ISO mở danh mục chính thức. Toàn văn có thể cần mua. Kiểm tra phiên bản, phạm vi và ngày hiệu lực tại nguồn gốc.')
  if(cases)$('#notice').innerHTML+=' · <a href="#feed" id="watch">'+t('Check new FDA links ↓','Xem liên kết mới từ FDA ↓')+'</a>'
  $('#search').placeholder=cases?t('Search firm, topic or observation…','Tìm công ty, chủ đề hoặc quan sát…'):t('Search ISO, Annex, OOS, QMSR…','Tìm ISO, phụ lục, OOS, QMSR…')
  $('#search').setAttribute('aria-label',$('#search').placeholder);$('#search').value=q
  $('#group').innerHTML=['',...groups()].map(g=>'<option value="'+e(g)+'">'+(g?tr(g):cases?t('All topics','Mọi chủ đề'):t('All authorities','Tất cả nguồn'))+'</option>').join('')
- $('#group').value=group;$('#group').setAttribute('aria-label',$('#group').options[0].text)
+ if(group&&!groups().includes(group))$('#group').add(new Option(group,group));$('#group').value=group;$('#group').setAttribute('aria-label',$('#group').options[0].text)
  $('#order').innerHTML='<option value="new">'+t('Newest first','Mới nhất')+'</option><option value="az">A → Z</option>';$('#order').value=order
  $('#print').textContent=t('Print / PDF','In / PDF')
  $('#reset').textContent=t('Reset','Đặt lại')
@@ -49,6 +49,13 @@ function list(){
  rows.sort((a,b)=>order==='az'?a.title.localeCompare(b.title):(b.posted||b.date).localeCompare(a.posted||a.date))
  $('#tabs').innerHTML=['',...cases?['483','Warning Letter']:['Update','Reference']].map(k=>'<button data-tab="'+k+'" aria-pressed="'+(tab===k)+'">'+(k?tr(k):t('All','Tất cả'))+' <span>'+all.filter(x=>!k||x.kind===k).length+'</span></button>').join('')+'<button data-saved aria-pressed="'+saved+'">☆ '+t('Saved','Đã lưu')+' '+all.filter(x=>marked.has(x.id)).length+'</button>'
  $('#count').textContent=rows.length+t(' results',' kết quả')
+ let trends=$('#trends')
+ if(!trends){trends=document.createElement('details');trends.id='trends';$('#grid').before(trends)}
+ const counts=new Map()
+ for(const r of rows){const month=(r.posted||r.date||'').slice(0,7);if(month)counts.set(month,(counts.get(month)||0)+1)}
+ const peak=Math.max(1,...counts.values())
+ trends.hidden=!cases||!counts.size
+ trends.innerHTML='<summary>'+t('Monthly trend · selected records','Xu hướng theo tháng · hồ sơ đã chọn')+'</summary><small>'+t('Posting month where available, otherwise document month. Covers this selection only.','Theo tháng đăng hoặc tháng lập văn bản nếu thiếu ngày đăng. Chỉ tính hồ sơ đã chọn.')+'</small>'+[...counts].sort(([a],[b])=>b.localeCompare(a)).map(([m,n])=>'<div><span>'+e(m)+'</span><meter min="0" max="'+peak+'" value="'+n+'"></meter><b>'+n+'</b></div>').join('')
  $('#grid').innerHTML=rows.map(card).join('')||'<p>'+t('No matches. Reset filters or try another term.','Không có kết quả. Đặt lại bộ lọc hoặc thử từ khóa khác.')+'</p>'
 }
 function card(x){
@@ -87,5 +94,21 @@ document.addEventListener('click',event=>{
 })
 if(inline)window.onhashchange=()=>{saved=false;init();window.scrollTo(0,0)}
 init()
+if(!inline)(async()=>{
+ try{
+ for(let offset=0;offset<=100000;offset+=100){
+ const res=await fetch('/api/watch?offset='+offset)
+ if(!res.ok)throw Error()
+ const rows=await res.json()
+ for(const r of rows){
+ const stamp=r.published.slice(0,10)
+ reviewed=stamp>reviewed?stamp:reviewed
+ records.push({...r,id:'w'+r.id,group:r.topic,date:r.issued||stamp,posted:r.posted||'',pin:r.kind==='Update'?'Updated':'FDA'})
+ }
+ if(rows.length<100)break
+ }
+ draw()
+ }catch{$('#help').textContent=t('Showing local selection. Live archive unavailable.','Đang hiển thị hồ sơ có sẵn. Chưa tải được kho trực tuyến.')}
+})()
 if(cases&&!inline)fetch('/api/fda-index',{signal:AbortSignal.timeout(13000)}).then(r=>r.json()).then(x=>{remote=x;feed()}).catch(()=>{remote={error:true};feed()})
 })()
