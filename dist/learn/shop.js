@@ -16,6 +16,8 @@ async function api(data,binary=false){
  return binary?r:r.json()
 }
 function chromeBar(){
+ $('#reg').textContent=t('Thư viện quy định ↗','Regulatory library ↗')
+ $('#ins').textContent=t('Phát hiện thanh tra ↗','Inspection findings ↗')
  document.documentElement.lang=vi?'vi':'en'
  $('#language').textContent=vi?'EN':'VI'
  $('#account').textContent=signed()?t('Đăng xuất','Sign out'):t('Đăng nhập','Sign in')

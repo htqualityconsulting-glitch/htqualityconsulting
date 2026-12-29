@@ -53,3 +53,4 @@ dialog{width:min(590px,96vw);padding:24px 30px}
 .gateways{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding-top:40px}.gateways a{padding:26px;color:#084d79;background:#eaf6ff;border-radius:16px;font-size:14px}.gateways a+a{color:white;background:#103c5b}.gateways strong{display:block;font:26px HTSerif;margin:10px 0}.gateways small{letter-spacing:1.4px;font-weight:bold}.gateways a:hover{outline:2px solid #f78d33}
 @media(max-width:760px){.gateways{grid-template-columns:1fr}}
 @media(min-width:1121px){.bar nav{gap:14px}.bar nav a{font-size:14px}}
+.gateways a:nth-child(3){color:#084d79;background:#eaf6ff}.gateways a:nth-child(2){background:#065965}.gateways a:first-child{background:#e0f5f4;color:#095950}@media(min-width:1121px) and (max-width:1320px){.bar nav{gap:10px}.bar nav a{font-size:13px}.bar .brand img{width:145px}.bar aside{gap:10px}}

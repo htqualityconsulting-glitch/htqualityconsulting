@@ -15,9 +15,10 @@ services=[
 [factory,t('Audit readiness','Chuẩn bị đánh giá'),t('Walk through documents with your team to identify missing evidence and prioritize work ahead of an audit.','Cùng nhóm rà soát tài liệu, xác định bằng chứng còn thiếu và ưu tiên công việc trước kỳ đánh giá.')],
 [people,t('QA & QC training','Đào tạo QA & QC'),t('Practice investigation and review skills through remote workshops built around realistic cases.','Rèn kỹ năng điều tra và rà soát hồ sơ qua các buổi học trực tuyến với tình huống mô phỏng.')]]
 let cta=t('Request a quote','Yêu cầu báo giá')
-$('nav').innerHTML=['home','services','sample','about'].map((s,i)=>'<a href="#'+s+'">'+t(['Home','Services','Sample review','About Henry'],['Trang chủ','Dịch vụ','Hồ sơ mẫu','Về Henry'])[i]+'</a>').join('')
-$('nav').innerHTML+='<a href="/learn/">'+t('Store','Tài liệu')+'</a><a href="/learn/?view=academy">Academy</a>'
+$('nav').innerHTML=['home','services','about'].map((s,i)=>'<a href="#'+s+'">'+t(['Home','Services','About Henry'],['Trang chủ','Dịch vụ','Về Henry'])[i]+'</a>').join('')
+$('nav').innerHTML+='<a href="/library/">'+t('Library','Thư viện')+'</a><a href="/findings/">'+t('Findings','Thanh tra')+'</a><a href="/learn/">'+t('Store','Tài liệu')+'</a><a href="/learn/?view=academy">Academy</a>'
 $('#gateways').innerHTML='<a href="/learn/"><small>HTQC · '+t('RESOURCES','TÀI LIỆU')+'</small><strong>'+t('QA & QC templates','Biểu mẫu QA & QC')+' ↗</strong>SOP · CAPA · OOS · Excel Dashboard</a><a href="/learn/?view=academy"><small>'+t('ONLINE COURSES','KHÓA HỌC TRỰC TUYẾN')+'</small><strong>Henry Quality Academy ↗</strong>'+t('Case studies and practice quizzes','Tình huống thực tế và câu hỏi ôn tập')+'</a>'
+$('#gateways').insertAdjacentHTML('afterbegin','<a href="/library/"><small>'+t('REGULATORY UPDATES','CẬP NHẬT QUY ĐỊNH')+'</small><strong>'+t('Regulatory library','Thư viện quy định')+' ↗</strong>ISO · EU GMP · EAEU GMP · FDA</a><a href="/findings/"><small>'+t('FDA INSPECTIONS','THANH TRA FDA')+'</small><strong>'+t('Inspection findings','Phát hiện thanh tra')+' ↗</strong>'+t('Form 483 • Warning letters • Self-audit questions','Form 483 • Thư cảnh báo • Câu hỏi tự đánh giá')+'</a>')
 $('#lang').innerHTML=icon(world)+t('EN','VI')+icon('m6 9 6 6 6-6',14)
 $('#lang').title=t('Tiếng Việt','English')
 $('aside .quote').innerHTML=cta+arrow
