@@ -1,3 +1,4 @@
+import {article,scanDAV,davText} from './dav.mjs'
 import {bindings} from './bindings.mjs'
 import {database} from './operations.mjs'
 import {mailReady} from './mail.mjs'
@@ -29,6 +30,7 @@ async function scan(db){
  const f=await check(code)
  return {code,ok:f.ok,rows:f.rows.filter(x=>!known.includes(x.url)).map(x=>({...x,topic:topic(x.subject)}))}
  })])
+ batch.push(...await scanDAV())
  return db('rpc/ht_watch_scan',{batch})
 }
 async function draft(row,env,db){
@@ -38,7 +40,10 @@ async function draft(row,env,db){
  const target='ht_watch?id=eq.'+row.id+'&state=eq.pending&revised=eq.'+encodeURIComponent(locked[0].revised)
  try{
  const content=[{type:'input_text',text:row.kind+' '+row.title}]
- if(row.kind==='483'){
+ if(row.topic==='DAV'){
+ const text=await davText(row.url)
+ content.push({type:'input_text',text:'Vietnam DAV. Use only the article matching this title. Do not infer attachment contents, legal status or dates. Ignore menus and related stories. '+text})
+ }else if(row.kind==='483'){
  if(!/^https:\/\/www\.fda\.gov\/media\/\d+\/download$/.test(row.url))throw Error()
  content.push({type:'input_file',file_url:row.url})
  }else if(row.kind==='Warning Letter'){
@@ -58,9 +63,9 @@ async function draft(row,env,db){
 }
 async function digest(db,env){
  if(!mailReady(env))return
- const rows=await db('ht_watch?alerted=eq.false&state=eq.pending&order=created.asc,id.asc&limit=80&select=id,title,kind')
+ const rows=await db('ht_watch?alerted=eq.false&state=eq.pending&order=created.asc,id.asc&limit=80&select=id,title,kind,topic')
  if(!rows.length)return
- const r=await fetch('https://api.resend.com/emails',{method:'POST',signal:timeout(10000),headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':'watch-'+rows[0].id+'-'+rows.at(-1).id},body:JSON.stringify({from:env.MAIL_FROM,to:[env.ADMIN_EMAIL],subject:'HTQC · '+rows.length+' updates for review',text:rows.map(x=>x.kind+' · '+x.title).join('\n')+'\nhttps://htqualityconsulting.htqualityconsulting.workers.dev/admin/'})})
+ const r=await fetch('https://api.resend.com/emails',{method:'POST',signal:timeout(10000),headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':'watch-'+rows[0].id+'-'+rows.at(-1).id},body:JSON.stringify({from:env.MAIL_FROM,to:[env.ADMIN_EMAIL],subject:'HTQC · '+rows.length+' updates for review',text:rows.map(x=>(x.topic==='DAV'?'DAV':x.kind)+' · '+x.title).join('\n')+'\nhttps://htqualityconsulting.htqualityconsulting.workers.dev/admin/'})})
  if(!r.ok)throw Error('Digest rejected')
  await db('ht_watch?id=in.('+rows.map(x=>x.id).join(',')+')',{alerted:true},'PATCH')
 }
@@ -87,12 +92,18 @@ export async function watch(req,env){
  const r=await fetch(url+'/auth/v1/user',{headers:{apikey:pub,authorization},redirect:'manual'})
  if(!r.ok||(await r.json()).id!==owner)return send({},403)
  const d=await req.json()
+ if(d.action==='addDAV'){
+ const a=article(d.url),title=clean(d.title)
+ if(!a||title.length<9||title.length>500)return send({},400)
+ try{await db('ht_watch',{source:'davManual',fingerprint:a.url,url:a.url,kind:'Update',topic:'DAV',title,evidence:'DAV #'+a.id})
+ return send({added:1})}catch(err){if(err.message==='CONFLICT')return send({added:0});throw err}
+ }
  if(d.action==='scan')return send({added:await scan(db)})
  if(d.action==='list'){
  const state=['pending','published','archived'].includes(d.state)?d.state:'pending'
- const rows=await db('ht_watch?state=eq.'+state+'&order=created.desc,id&limit=26&offset='+offset)
+ const rows=await db('ht_watch?state=eq.'+state+(d.dav?'&topic=eq.DAV':'')+'&order=created.desc,id&limit=26&offset='+offset)
  const sources=await db('ht_watch_sources?select=code,healthy,checked&order=code')
- return send({rows,sources,mail:mailReady(env),ai:!!env.OPENAI_API_KEY})
+ return send({rows,sources,total:14,mail:mailReady(env),ai:!!env.OPENAI_API_KEY})
  }
  if(!/^[a-f0-9-]{36}$/.test(d.id))return send({},400)
  const [x]=await db('ht_watch?id=eq.'+d.id)

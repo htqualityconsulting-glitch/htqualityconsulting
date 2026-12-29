@@ -34,6 +34,8 @@ globalThis.fetch=async(url,opts)=>{
 assert.equal((await watch(req({},false),env)).status,401)
 assert.equal((await watch(req({}),env)).status,403)
 user='owner'
+assert.equal((await watch(req({action:'addDAV',url:'https://wrong.example/news-n123.html',title:'External URL'}),env)).status,400)
+assert.equal((await watch(req({action:'addDAV',url:'https://dav.gov.vn/news-n123.html',title:'Example record'}),env)).status,200)
 let body={id,revised:'1',action:'published'}
 assert.equal((await watch(req(body),env)).status,400)
 assert.equal((await watch(req({...body,topic:'OOS',en:'Test',vi:'Thử',ask:'Check?',vn:'Đạt?'}),env)).status,200)
@@ -46,7 +48,7 @@ globalThis.fetch=async url=>{
  return new Response('unavailable',{status:503})
 }
 await daily({...env,OPENAI_API_KEY:'mock',ADMIN_EMAIL:'test@example.org',RESEND_API_KEY:'mock',MAIL_FROM:'test@example.org'},async(path,b)=>{
- if(path.includes('scan'))assert.equal(b.batch.length,9)
+ if(path.includes('scan'))assert.equal(b.batch.length,14)
  if(b?.ai==='draft')drafted=true
  return [item]
 })

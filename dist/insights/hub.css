@@ -17,3 +17,16 @@ h1,h2{font:normal 27px/1.24 Georgia,serif;letter-spacing:-.5px;overflow-wrap:any
 #hero h1{font-size:clamp(30px,4vw,52px)}
 #grid article,.actions>*{min-width:0}#grid article{overflow-wrap:anywhere}
 @media(max-width:600px){#hero h1{font-size:29px}#hero aside a{font-size:14px}}
+
+#dav{background:linear-gradient(105deg,#fff 50%,#fff8ef);border:1px solid #e2dacf;border-radius:16px;margin:20px 0;padding:22px 26px;box-shadow:inset 5px 0 #b7322d}
+#dav .vnRow,#dav .vnLinks{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#dav .vnRow{justify-content:space-between}
+#dav .vnLinks{margin-top:17px;padding-top:14px;border-top:1px solid #ecded9;gap:12px 22px;font-size:14px}
+#dav small{font-size:12px;color:#a42c24;font-weight:700;letter-spacing:1.5px}
+#dav h2{margin:4px 0;font-size:26px}
+#dav p{margin:0;color:#446077;font-size:14px}
+#dav button{color:white;background:#94342d;border:none;font-weight:600}
+#dav button:hover{background:#75221d}
+#dav .external{color:#134a68}
+@media(max-width:600px){#dav{padding:16px 20px}#dav h2{font-size:23px}#dav .vnLinks{gap:8px 16px}#dav button{width:100%}}
+@media print{#dav{display:none}}
