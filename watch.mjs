@@ -15,7 +15,7 @@ export function plain(html){
  return html.replace(/<(script|style|noscript|header|nav|footer|svg)\b[^>]*>[\s\S]*?<\/\1>/gi,' ').replace(/<a\b[^>]*?href=["']([^"'?#]+)[^"']*["'][^>]*>/gi,' $1 ').replace(/<\/(p|div|li|h\d|tr|article)>/gi,'\n').replace(/<[^>]*>/g,' ').replace(/&nbsp;|&#160;/gi,' ').replace(/&amp;/gi,'&').split('\n').map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean).join('\n').normalize('NFC').slice(0,100000)
 }
 async function read(url){
- const r=await fetch(url,{redirect:'error',signal:timeout(11000)})
+ const r=await fetch(url,{redirect:'manual',signal:timeout(11000)})
  if(!r.ok)throw Error()
  let html=await r.text()
  const text=plain(html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1]||html)
@@ -84,7 +84,7 @@ export async function watch(req,env){
  if(req.method!=='POST'||req.headers.get('Origin')!==u.origin)return send({},403)
  const authorization=req.headers.get('Authorization')||''
  if(adminIssues.length||!authorization.startsWith('Bearer '))return send({},401)
- const r=await fetch(url+'/auth/v1/user',{headers:{apikey:pub,authorization},redirect:'error'})
+ const r=await fetch(url+'/auth/v1/user',{headers:{apikey:pub,authorization},redirect:'manual'})
  if(!r.ok||(await r.json()).id!==owner)return send({},403)
  const d=await req.json()
  if(d.action==='scan')return send({added:await scan(db)})
