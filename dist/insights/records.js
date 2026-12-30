@@ -642,5 +642,33 @@ const records = [
   "ask": "",
   "vn": "",
   "url": "https://dav.gov.vn/upload_images/files/324_QLD_KD%202026_signed.pdf"
+ },
+ {
+  "id": "picspublications",
+  "group": "PIC/S",
+  "kind": "Reference",
+  "title": "PIC/S · GMP Guide",
+  "en": "Find the PE 009 guide, its annexes and inspection guidance. Check the edition and distinguish drafts from published guidance.",
+  "vi": "Tra cứu hướng dẫn GMP PE 009, phụ lục và tài liệu thanh tra. Kiểm tra phiên bản và phân biệt dự thảo với tài liệu đã ban hành.",
+  "date": "",
+  "posted": "",
+  "pin": "",
+  "ask": "",
+  "vn": "",
+  "url": "https://picscheme.org/en/publications"
+ },
+ {
+  "id": "picsnews",
+  "group": "PIC/S",
+  "kind": "Reference",
+  "title": "PIC/S · News",
+  "en": "Follow consultations, revisions and announcements from the Pharmaceutical Inspection Co-operation Scheme.",
+  "vi": "Theo dõi thông báo, các đợt lấy ý kiến và sửa đổi hướng dẫn của Hệ thống hợp tác thanh tra dược phẩm.",
+  "date": "",
+  "posted": "",
+  "pin": "",
+  "ask": "",
+  "vn": "",
+  "url": "https://picscheme.org/en/news"
  }
 ];

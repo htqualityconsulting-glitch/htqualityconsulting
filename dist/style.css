@@ -139,3 +139,26 @@ html:has(.ht-home){scroll-padding-top:10px}
 .compass .way:not(.focusWay){height:62px}
 }
 @media(max-height:560px){.ht-home header{position:relative}html:has(.ht-home){scroll-padding-top:8px}}
+
+/* V13 • shared navigation treatment */
+.compass .home{--ink:#0e2d50;--glow:#285881}
+.compass .services{--ink:#005854;--glow:#008376}
+.compass .about{--ink:#49316e;--glow:#7952ae}
+.compass .store{--ink:#812044;--glow:#b83d62}
+.compass .academy{--ink:#283578;--glow:#5257bb}
+.compass .way,.compass .way.active{
+ color:#fff;border:0;font-weight:650;
+ background:linear-gradient(115deg,var(--ink),var(--glow));
+ box-shadow:inset 0 1px #ffffff42,0 4px 10px color-mix(in srgb,var(--ink) 22%,transparent)
+}
+.compass .way::before{content:'';position:absolute;inset:-38% -18% -126% 20%;z-index:-1;transform:rotate(-32deg);background:repeating-radial-gradient(ellipse at right center,transparent 0 8px,#ffffff29 9px,transparent 10px);mask-image:linear-gradient(90deg,transparent,#000)}
+.compass .way.active::after{height:4px;background:#fff;width:33%;box-shadow:0 0 12px #ffffffa6}
+.compass .way:hover{box-shadow:inset 0 0 0 1px #ffffff70,0 7px 16px color-mix(in srgb,var(--ink) 32%,transparent);filter:brightness(1.08)}
+@media(min-width:1251px){
+.compass.wrap{grid-template-columns:1fr 1.12fr 1.27fr 1.97fr 2fr 1fr 1.14fr}
+.compass .way:not(.focusWay) .glyph{width:35px;height:37px;border-radius:11px;background:#ffffff1a;border:1px solid #ffffff47}
+.compass .way:not(.focusWay){gap:7px;font-size:14px}
+.compass .focusWay{padding:8px 11px;gap:9px;font-size:15px}
+.compass .focusWay>svg{display:none}
+}
+@media(max-width:1250px){.compass .way:not(.focusWay) svg{stroke-width:1.85}}

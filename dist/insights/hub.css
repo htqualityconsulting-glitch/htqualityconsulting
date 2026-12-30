@@ -41,3 +41,55 @@ body[data-view=findings] #hero :is(small,p,aside a){color:#fff0dc}
 body[data-view=findings] #hero aside{background:#391e16bb}
 @media(max-width:980px){#nav{order:4;width:100%;margin:0 0 12px}header .wrap{gap:6px 14px}header img{width:145px}#academy{margin-left:auto}}
 @media(max-width:480px){#nav a{padding:8px 5px;font-size:13px;min-height:54px}}
+
+/* V13 • authority navigation */
+[data-source="0"]{--tone:#143454;--edge:#24577e}
+[data-source="1"]{--tone:#9e2e30;--edge:#c54738}
+[data-source="2"]{--tone:#006459;--edge:#007e74}
+[data-source="3"]{--tone:#154889;--edge:#2867b0}
+[data-source="4"]{--tone:#503085;--edge:#7852ae}
+[data-source="5"]{--tone:#8a390e;--edge:#b95219}
+[data-source="6"]{--tone:#283679;--edge:#5654ae}
+#agencies:not([hidden]){display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin:23px 0 16px}
+#agencies button{position:relative;isolation:isolate;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:5px;text-align:left;padding:14px 10px;color:var(--tone);background:linear-gradient(135deg,#fff,color-mix(in srgb,var(--tone) 6%,white));border-radius:13px;border:1px solid color-mix(in srgb,var(--tone) 23%,white);box-shadow:inset 0 3px var(--tone),0 3px 9px #06254508;line-height:1.3;transition:box-shadow .16s,background .16s}
+#agencies button:hover{box-shadow:inset 0 3px var(--tone),0 0 0 1px var(--tone)}
+#agencies button[aria-selected=true]{color:white;background:linear-gradient(115deg,var(--tone),var(--edge));border-color:transparent;box-shadow:0 5px 13px color-mix(in srgb,var(--tone) 22%,transparent)}
+#agencies button[aria-selected=true]:after{content:'';position:absolute;bottom:-6px;left:calc(50% - 6px);width:12px;height:12px;background:var(--edge);transform:rotate(45deg);z-index:-1}
+#agencies b{font-size:14px;white-space:nowrap}
+#agencies span{font-weight:600;font-size:12px;background:color-mix(in srgb,var(--tone) 10%,white);min-width:23px;text-align:center;padding:4px;border-radius:14px}
+#agencies [aria-selected=true] span{background:#ffffff29}
+#agencies small{grid-column:1/-1;color:inherit;font-size:12px;line-height:1.45}
+#agencies button:focus-visible{outline:3px solid #0086ad;outline-offset:3px}
+#grid article[data-source]:not([data-source="-1"]){border-top:3px solid var(--tone)}
+#grid article[data-source]:not([data-source="-1"]) .badge{color:var(--tone);background:color-mix(in srgb,var(--tone) 9%,white)}
+#academy{padding:10px 14px;border-radius:11px;background:linear-gradient(120deg,#273277,#514db0);color:white}
+#nav a:not(.on){color:white;background:linear-gradient(115deg,var(--key),var(--light))}
+#nav a.on{box-shadow:inset 0 -4px #55e2d7}
+#nav a:last-child.on{box-shadow:inset 0 -4px #ffcc76}
+@media(max-width:1160px){
+#agencies:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr)) repeat(1,minmax(0,1fr))}
+#agencies #source0{grid-row:span 2;display:flex;flex-direction:column;text-align:center;justify-content:center}
+#agencies button{padding:10px 14px}
+}
+@media(max-width:720px){
+#agencies:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#agencies #source0{grid-column:1/-1;grid-row:auto;flex-direction:row;gap:10px;padding:8px}
+#agencies #source0 b{display:none}
+#agencies #source0 small{font-size:14px;font-weight:600;order:-1}
+#agencies #source0 svg{order:-2}
+#agencies button{padding:10px 7px}
+#agencies b{font-size:13px}
+#agencies small{font-size:11px}
+#agencies button[aria-selected=true]:after{display:none}
+}
+@media(max-width:540px){
+#agencies button:not(#source0){display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:3px 6px;text-align:center}
+#agencies button:not(#source0) svg{display:none}
+#agencies button:not(#source0) small{width:100%}
+#agencies span{min-width:18px;padding:3px;font-size:11px}
+#agencies b{font-size:12px}
+#agencies:not([hidden]){margin:14px 0}
+#academy{font-size:12px;padding:8px}
+}
+@media(max-width:390px){#agencies button:not(#source0){padding:10px 2px;gap:4px}#agencies b{font-size:11px}#agencies small{font-size:10px}}
+@media print{#agencies:not([hidden]){display:none}}
