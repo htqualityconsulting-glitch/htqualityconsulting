@@ -1,3 +1,4 @@
+import {checkMember} from './members.mjs'
 import {database} from './operations.mjs'
 import {bindings} from './bindings.mjs'
 import {mailReady} from './mail.mjs'
@@ -30,6 +31,8 @@ export async function commerce(req,env,ctx){
  const user=await auth.json()
  if(!uuid(user.id)||!user.email||!user.email_confirmed_at)return bad(403)
  const admin=user.id===owner
+ if(!admin&&await checkMember(db,authorization,user.id)==='denied')return bad(401)
+ const record=async area=>{if(!admin)await checkMember(db,authorization,user.id,area)}
  if(Number(req.headers.get('content-length'))>(admin?7500000:5000))return bad(413)
  const d=await req.json().catch(()=>null)
  if(!d||typeof d!=='object')return bad()
@@ -57,11 +60,14 @@ export async function commerce(req,env,ctx){
  const p=o.snapshot
  if(p.category!=='Academy'){
  if(a!=='read')return bad()
- return await download(p.asset)
+ const file=await download(p.asset)
+ if(file.ok)await record('download')
+ return file
  }
  const i=d.index,lessons=p.lessons
  if(!Number.isInteger(i)||i<0||i>o.completed||i>=lessons.length)return bad(403)
  const {correct,...lesson}=lessons[i]
+ if(a==='read')await record('lesson')
  if(a==='read')return json({lesson,titles:lessons.map(l=>l.title),completed:o.completed,finished:o.finished_at})
  if(i!==o.completed)return bad(409)
  if(d.choice!==correct)return json({pass:false})

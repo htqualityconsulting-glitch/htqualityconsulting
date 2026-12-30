@@ -1,0 +1,7 @@
+header a.memberLink{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 15px;background:linear-gradient(120deg,#006465,#087866);color:white;font-size:14px;font-weight:600;border-radius:22px;min-height:42px;line-height:1.3;white-space:nowrap}
+.memberLink:before{content:'';width:16px;height:18px;background:radial-gradient(circle at 50% 27%,transparent 2.6px,#fff 3px 4px,transparent 4.5px),radial-gradient(ellipse 8px 7px at 50% 100%,transparent 6px,#fff 6.5px 7.5px,transparent 8px)}
+header a.memberLink:hover{color:#fff;box-shadow:0 0 0 3px #63e4cf75}
+@media(max-width:1130px){body[data-view] header #nav{order:5;width:100%;margin:0 0 12px}body[data-view] header .wrap{gap:8px}body[data-view] .memberLink{margin-left:auto}body[data-view] #academy{margin-left:0}}
+@media(max-width:760px){header a.memberLink{font-size:12px;padding:8px 11px;min-height:38px}.ht-home .bar .bookTop{display:none}.school header .tools{gap:5px}.school header .tools button{padding:9px 6px;font-size:12px}.school .brand img{width:25vw}}
+@media(max-width:530px){body[data-view] header .wrap{gap:6px}body[data-view] header img{width:26vw}body[data-view] #lang{padding:5px 7px}.memberLink:before{display:none}header a.memberLink{padding:8px;font-size:11px}body[data-view] #academy{font-size:11px;padding:7px}body[data-view] #lang{font-size:12px}}
+@media(max-width:380px){body[data-view] header img{width:22vw}.school .brand img{width:20vw}body[data-view] #academy{font-size:10px}.school header .tools{gap:3px}.school header .tools button{font-size:11px}}

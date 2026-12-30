@@ -11,7 +11,7 @@ const note=x=>{$('#notice').textContent=x}
 const signed=()=>!!sessionStorage.htBuyer
 async function api(data,binary=false){
  const r=await fetch('/api/commerce',{method:'POST',headers:{Authorization:'Bearer '+sessionStorage.htBuyer,'Content-Type':'application/json'},body:JSON.stringify(data)})
- if(r.status===401){delete sessionStorage.htBuyer;page.replaceChildren();chromeBar();login();throw Error(t('Vui lòng đăng nhập lại.','Please sign in again.'))}
+ if(r.status===401){delete sessionStorage.htBuyer;window.htMemberLabel?.();page.replaceChildren();chromeBar();login();throw Error(t('Vui lòng đăng nhập lại.','Please sign in again.'))}
  if(!r.ok)throw Error(r.status===409?t('Trạng thái đã thay đổi hoặc chưa có thông tin thanh toán. Hãy tải lại.','Status changed or payment is unavailable. Refresh and try again.'):t('Không truy cập được. Kiểm tra quyền hoặc tải lại.','Access unavailable. Check your order or reload.'))
  return binary?r:r.json()
 }
@@ -25,8 +25,9 @@ function chromeBar(){
 }
 function login(){
  const d=$('#login')
- d.querySelector('h2').textContent=t('Đăng nhập bằng email','Sign in by email')
- d.querySelector('p').textContent=t('Mở liên kết trong email để vào tủ sách. Lần đầu đăng nhập sẽ tạo tài khoản.','Open the email link to access your library. First use creates your account.')
+ d.querySelector('h2').textContent=t('Tài khoản thành viên','Member account')
+ $('#passwordLogin').textContent=t('Đăng nhập hoặc đăng ký','Sign in or register')
+ d.querySelector('p').textContent=t('Hoặc nhận liên kết qua email. Lần đầu đăng nhập sẽ tạo tài khoản.','Or request a sign-in link by email. First use creates your account.')
  d.querySelector('.buy').textContent=t('Gửi liên kết','Send link')
  d.querySelector('[type=button]').textContent=t('Đóng','Close')
  d.querySelector('[role=status]').textContent=''
@@ -46,7 +47,7 @@ $('#login form').onsubmit=async e=>{
 }
 $('#account').onclick=async()=>{
  if(!signed())return login()
- const auth=sessionStorage.htBuyer;delete sessionStorage.htBuyer;orders=[];page.replaceChildren();view='store';render()
+ const auth=sessionStorage.htBuyer;delete sessionStorage.htBuyer;orders=[];window.htMemberLabel?.();page.replaceChildren();view='store';render()
  await fetch(catalog.url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:catalog.pub,Authorization:'Bearer '+auth}}).catch(()=>{})
 }
 $('#language').onclick=()=>{vi=!vi;localStorage.htLang=vi?'vi':'en';render()}
@@ -85,7 +86,7 @@ document.addEventListener('click',async e=>{
  const [a,id,i,c]=b.dataset.action.split(':')
  busy=true;b.disabled=true;note('')
  try{
- if(['store','academy','mine'].includes(a)){view=a;filter='';history.replaceState(null,'','?view='+view);return await render()}
+ if(['store','academy','mine'].includes(a)){view=a;window.htVisit?.(a);filter='';history.replaceState(null,'','?view='+view);return await render()}
  if(a==='filter'){filter=id;return listing()}
  if(a==='login'||!signed())return login()
  if(a==='buy'){
