@@ -1,0 +1,119 @@
+.summary16,
+.payrow,
+.bankgrid {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.summary16 {
+  padding: 16px;
+  background: #edf7f6;
+  border-radius: 14px;
+  margin: 20px 0;
+}
+.summary16 img {
+  width: 32%;
+  max-height: 92px;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 6px;
+}
+.summary16 p {
+  margin: 3px 0;
+  color: #00665d;
+  font-size: 21px;
+}
+.pay16 {
+  border: 1px solid #c8dedf;
+  background: #f7fbfb;
+  border-radius: 16px;
+  padding: clamp(12px, 3vw, 26px);
+  margin: 15px 0;
+}
+.pay16 summary {
+  cursor: pointer;
+  font-weight: bold;
+  color: #15545b;
+}
+.pay16 > .reminder {
+  color: #85530a;
+  margin: 6px 0 14px;
+  font-variant-numeric: tabular-nums;
+}
+.bankgrid {
+  margin-top: 18px;
+  gap: 28px;
+}
+.bankgrid > div:last-child {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+}
+.qrbox {
+  width: min(100%, 252px);
+  padding: 8px 8px 16px;
+  border-radius: 16px;
+  background: white;
+  text-align: center;
+  border: 1px solid #d9e6e8;
+}
+.qrpic svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.payrow {
+  justify-content: space-between;
+  border-bottom: 1px solid #dce8eb;
+  padding: 10px 0;
+  gap: 6px;
+}
+.payrow strong {
+  display: block;
+  letter-spacing: 0.02em;
+  color: #143954;
+  overflow-wrap: anywhere;
+}
+.pay16 .tools {
+  margin: 16px 0 10px;
+}
+.pay16 [role="status"] {
+  color: #00645a;
+  font-weight: 600;
+  margin-top: 10px;
+}
+.pay16 small {
+  color: #3a5d70;
+}
+.pay16 .payrow button {
+  font-size: 13px;
+  padding: 8px 10px;
+}
+@media (max-width: 680px) {
+  .bankgrid {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .market .order {
+    padding: 14px;
+  }
+  .payrow strong {
+    font-size: 14px;
+  }
+  .pay16 .tools button {
+    font-size: 13px;
+    padding: 11px;
+  }
+}
+
+.method16 select {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #bdcfd4;
+  background: white;
+  color: #133b4a;
+  font: inherit;
+  margin: 7px 0 16px;
+}

@@ -254,23 +254,14 @@ async function library() {
           '<article class="order"><small>' +
           esc(o.category) +
           " · #" +
-          code(o) +
+          (o.payment_ref || code(o)) +
           " · " +
           cash(o.amount) +
           "</small><h2>" +
           esc(titleOf(o)) +
           "</h2>" +
           (o.state === "pending"
-            ? "<p>" +
-              t(
-                "Chờ xác nhận thanh toán. Nội dung chuyển khoản",
-                "Awaiting payment verification. Transfer reference",
-              ) +
-              " <b>HTQC-" +
-              code(o) +
-              '</b></p><p class="instructions">' +
-              esc(m.instructions) +
-              "</p>" +
+            ? paymentPanel(o, m.instructions) +
               btn(
                 "cancel:" + o.id,
                 t("Hủy đơn chưa thanh toán", "Cancel unpaid order"),
@@ -299,6 +290,7 @@ async function library() {
         );
       })
       .join("");
+  setupPayments();
 }
 async function study(id, index) {
   const r = await api({ action: "read", id, index }),
@@ -909,13 +901,14 @@ function inspectProduct(p) {
 function checkout(p) {
   const d = modal(
     titleOf(p),
-    `<p>${priceTag(p)}</p>${p.price ? "<label>" + t("Mã giảm giá (nếu có)", "Coupon code (optional)") + '<input maxlength="32"></label>' : ""}<p role="status"></p><button class="buy">${t("Kiểm tra giá", "Review total")}</button>`,
+    `<div class="summary16">${p.hasPreview ? '<img alt="" src="' + previewURL(p) + '">' : ""}<div><small>${esc(p.sku || p.category)} · ${t("Đơn hàng", "Checkout")}</small><p>${priceTag(p)}</p></div></div>${p.price ? "<label>" + t("Mã giảm giá (nếu có)", "Coupon code (optional)") + '<input maxlength="32"></label>' : ""}<p role="status"></p><button class="buy">${t("Kiểm tra giá", "Review total")}</button>`,
   );
   const input = d.querySelector("input"),
     status = d.querySelector("[role=status]"),
     b = d.querySelector(".buy");
   let expected = null;
   function reset() {
+    d.querySelector(".method16")?.remove();
     expected = null;
     status.textContent = "";
     b.textContent = t("Kiểm tra giá", "Review total");
@@ -956,18 +949,33 @@ function checkout(p) {
         view = "mine";
         history.replaceState(null, "", "?view=mine");
         await render();
-        window.scrollTo(0, 0);
+        const panel = document.getElementById("pay-" + q.id);
+        if (panel) {
+          if (d.querySelector(".method16 select")?.value === "no")
+            panel.querySelector("[data-qr=no]")?.click();
+          panel.scrollIntoView({ block: "center" });
+          panel.querySelector("summary").focus();
+        } else window.scrollTo(0, 0);
         return;
       }
       expected = q.amount;
+      if (q.qr)
+        b.insertAdjacentHTML(
+          "beforebegin",
+          '<label class="method16">' +
+            t("Phương thức thanh toán", "Payment method") +
+            '<select><option value="yes">VietQR</option><option value="no">' +
+            t("Chuyển khoản thủ công", "Manual bank transfer") +
+            "</option></select></label>",
+        );
       status.textContent =
         (q.discount ? t("Giảm ", "Discount ") + cash(q.discount) + " · " : "") +
         t("Tổng ", "Total ") +
         cash(q.amount) +
         (q.amount
           ? t(
-              ". Chuyển khoản sau khi đặt đơn. HTQC xác nhận thủ công.",
-              ". Transfer after ordering. HTQC verifies payment manually.",
+              ". Chuyển khoản sau khi đặt đơn. Chỉ chuyển một lần và chờ xác nhận.",
+              ". Transfer after ordering. Pay once and wait for confirmation.",
             )
           : "");
       b.textContent = q.amount
@@ -980,4 +988,201 @@ function checkout(p) {
       if (input) input.disabled = false;
     }
   };
+}
+
+function vietPayload(bank, amount, ref) {
+  if (
+    !/^\d{6}$/.test(bank.bin) ||
+    !/^\d{4,19}$/.test(bank.account) ||
+    !Number.isInteger(amount) ||
+    amount < 1 ||
+    !/^HTQC[A-F0-9]{12}$/.test(ref)
+  )
+    throw Error("VietQR");
+  const field = (id, value) =>
+    id + String(value.length).padStart(2, "0") + value;
+  const merchant =
+    field("00", "A000000727") +
+    field("01", field("00", bank.bin) + field("01", bank.account)) +
+    field("02", "QRIBFTTA");
+  const body =
+    "000201010212" +
+    field("38", merchant) +
+    "5303704" +
+    field("54", String(amount)) +
+    "5802VN" +
+    field("62", field("08", ref)) +
+    "6304";
+  let crc = 65535;
+  for (const c of body) {
+    crc ^= c.charCodeAt(0) << 8;
+    for (let j = 0; j < 8; j++)
+      crc = ((crc << 1) ^ (crc & 32768 ? 4129 : 0)) & 65535;
+  }
+  return body + crc.toString(16).toUpperCase().padStart(4, "0");
+}
+function paymentPanel(o, instructions) {
+  instructions = o.destination?.instructions ?? instructions;
+  const bank = o.destination,
+    ref = o.payment_ref || "HTQC-" + code(o);
+  const line = (label, value, copy = value) =>
+    `<div class="payrow"><div><small>${label}</small><strong>${esc(value)}</strong></div>${copy ? '<button data-copy="' + esc(copy) + '">' + t("Sao chép", "Copy") + "</button>" : ""}</div>`;
+  return `<details open class="pay16" id="pay-${o.id}"><summary>${t("Chờ xác nhận thanh toán", "Awaiting payment")} · ${cash(o.amount)}</summary>
+ <div class="reminder"></div>
+ ${bank ? `<div class="tools"><button class="current" data-qr="yes">VietQR</button><button data-qr="no">${t("Nhập thủ công", "Manual transfer")}</button></div>` : ""}
+ <div class="bankgrid">${bank ? '<div class="qrbox"><div class="qrpic"></div><small>' + t("Quét bằng ứng dụng ngân hàng", "Scan with your banking app") + "</small></div>" : ""}
+ <div>${bank ? line(t("Ngân hàng", "Bank"), bank.name, null) + line(t("Chủ tài khoản", "Account holder"), bank.holder, null) + line(t("Số tài khoản", "Account number"), bank.account) : '<p class="instructions">' + esc(instructions) + "</p>"}
+ ${line(t("Số tiền", "Amount"), cash(o.amount), String(o.amount))}${line(t("Nội dung chuyển khoản", "Transfer reference"), ref)}</div></div>
+ <p>${t("Kiểm tra đúng người nhận, số tiền và nội dung. Nếu đã chuyển, không chuyển lại.", "Verify the recipient, amount and reference. If you already paid, do not transfer again.")}</p>
+ ${bank && instructions ? "<details><summary>" + t("Hướng dẫn bổ sung", "Additional instructions") + '</summary><p class="instructions">' + esc(instructions) + "</p></details>" : ""}
+ <div class="tools"><button class="buy" data-check>${t("Kiểm tra thanh toán", "Check payment")}</button><button data-proof>${o.receipt_at ? t("Thay biên lai", "Replace receipt") : t("Gửi biên lai", "Upload receipt")}</button></div>
+ <small>${o.receipt_at ? t("Đã gửi biên lai. ", "Receipt submitted. ") : ""}${t("Ảnh JPG hoặc PNG tùy chọn. Che thông tin riêng tư. Chỉ cấp quyền sau khi xác nhận thanh toán.", "Optional JPG or PNG. Hide unrelated private details. Access follows payment verification.")}</small>
+ <input type="file" hidden accept="image/jpeg,image/png"><div role="status"></div></details>`;
+}
+async function receiptImage(file) {
+  if (!["image/jpeg", "image/png"].includes(file.type) || file.size > 8388608)
+    throw Error(
+      t("Chọn JPG hoặc PNG tối đa 8 MB.", "Choose a JPG or PNG up to 8 MB."),
+    );
+  const bitmap = await createImageBitmap(file),
+    scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height)),
+    c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(bitmap.width * scale));
+  c.height = Math.max(1, Math.round(bitmap.height * scale));
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "white";
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.drawImage(bitmap, 0, 0, c.width, c.height);
+  bitmap.close();
+  for (const quality of [0.88, 0.7, 0.5]) {
+    const data = c.toDataURL("image/jpeg", quality).split(",")[1];
+    if (data.length <= 1400000) return data;
+  }
+  throw Error(t("Ảnh quá lớn.", "Image too large."));
+}
+function setupPayments() {
+  for (const panel of page.querySelectorAll(".pay16")) {
+    const id = panel.id.slice(4),
+      o = orders.find((x) => x.id === id),
+      q = (s) => panel.querySelector(s),
+      msg = q("[role=status]"),
+      upload = q("input");
+    if (o.destination) {
+      try {
+        const qr = qrcode(0, "M");
+        qr.addData(vietPayload(o.destination, o.amount, o.payment_ref), "Byte");
+        qr.make();
+        q(".qrpic").innerHTML = qr.createSvgTag({
+          cellSize: 5,
+          margin: 20,
+          scalable: true,
+        });
+      } catch {
+        q(".qrbox").remove();
+        q(".tools").remove();
+        msg.textContent = t(
+          "Vui lòng nhập thủ công.",
+          "Please use manual transfer.",
+        );
+      }
+    }
+    panel.onclick = async (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b.dataset.qr) {
+        q(".qrbox").hidden = b.dataset.qr === "no";
+        panel
+          .querySelectorAll("[data-qr]")
+          .forEach((x) => x.classList.toggle("current", x === b));
+      }
+      if (b.dataset.copy) {
+        try {
+          await navigator.clipboard.writeText(b.dataset.copy);
+          msg.textContent = t("Đã sao chép", "Copied") + " · " + b.dataset.copy;
+        } catch {
+          window.prompt(t("Sao chép", "Copy"), b.dataset.copy);
+        }
+      }
+      if (b.hasAttribute("data-proof")) upload.click();
+      if (b.hasAttribute("data-check")) await check(true);
+    };
+    upload.onchange = async () => {
+      const file = upload.files[0];
+      if (!file) return;
+      const button = q("[data-proof]");
+      button.disabled = true;
+      msg.textContent = t("Đang gửi…", "Uploading…");
+      try {
+        await api({
+          action: "uploadReceipt",
+          id,
+          picture: await receiptImage(file),
+        });
+        msg.textContent = t(
+          "Đã nhận biên lai. Đang chờ xác nhận.",
+          "Receipt received. Awaiting verification.",
+        );
+        button.textContent = t("Thay biên lai", "Replace receipt");
+      } catch (e) {
+        msg.textContent = e.message;
+      } finally {
+        button.disabled = false;
+        upload.value = "";
+      }
+    };
+    let checking = false;
+    async function check(manual) {
+      if (checking || !panel.isConnected || !signed()) return;
+      checking = true;
+      try {
+        const result = await api({ action: "paymentStatus", id });
+        if (!panel.isConnected || view !== "mine") return;
+        if (result.state !== "pending") {
+          await library();
+          if (result.state === "active")
+            note(
+              t(
+                "Đã thanh toán. Tài liệu đã sẵn sàng.",
+                "Payment confirmed. Your purchase is ready.",
+              ),
+            );
+        } else if (manual)
+          msg.textContent = t(
+            "Chưa xác nhận. Nếu đã trả tiền, vui lòng chờ.",
+            "Still pending. If you paid, please wait.",
+          );
+      } catch (e) {
+        if (manual) msg.textContent = e.message;
+      } finally {
+        checking = false;
+      }
+    }
+    const stop = Date.parse(o.created_at) + 900000;
+    function tick() {
+      if (!panel.isConnected) return;
+      const left = Math.ceil((stop - Date.now()) / 1000);
+      q(".reminder").textContent =
+        left > 0
+          ? t("Thời gian gợi ý · ", "Suggested payment window · ") +
+            Math.floor(left / 60) +
+            ":" +
+            String(left % 60).padStart(2, "0")
+          : t(
+              "Đơn vẫn đang chờ. Kiểm tra trạng thái trước khi chuyển.",
+              "Order still pending. Check its status before paying.",
+            );
+      if (left > 0) setTimeout(tick, 1000);
+    }
+    tick();
+    if (panel === page.querySelector(".pay16")) {
+      let count = 0;
+      const timer = setInterval(() => {
+        if (!panel.isConnected || ++count > 60) {
+          clearInterval(timer);
+          return;
+        }
+        if (!document.hidden && panel.open) check(false);
+      }, 15000);
+    }
+  }
 }

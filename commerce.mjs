@@ -1,3 +1,4 @@
+import { webhook, enabled } from "./payment16.mjs";
 import { checkMember } from "./members.mjs";
 import { database } from "./operations.mjs";
 import { bindings } from "./bindings.mjs";
@@ -13,11 +14,11 @@ const str = (x, n) =>
   x.length <= n &&
   !x.includes("\0");
 const orderCols =
-  "id,email,product,amount,state,created_at,activated_at,completed,finished_at,title:snapshot->>title,title_vi:snapshot->>title_vi,category:snapshot->>category";
+  "payment_ref,destination,receipt_at,sepay_id,id,email,product,amount,state,created_at,activated_at,completed,finished_at,title:snapshot->>title,title_vi:snapshot->>title_vi,category:snapshot->>category";
 const notice = async (env, row, origin) => {
   if (!mailReady(env)) return;
   const active = row.state === "active",
-    ref = row.id.slice(0, 8).toUpperCase();
+    ref = row.payment_ref || row.id.slice(0, 8).toUpperCase();
   const subject =
     "HTQC · " +
     ref +
@@ -56,6 +57,17 @@ export async function commerce(req, env, ctx) {
     bad = (n = 400) => json({ error: n }, n);
   if (adminIssues.length) return bad(503);
   try {
+    if (new URL(req.url).searchParams.get("sepay") === "1")
+      return await webhook(req, env, db, (id) =>
+        ctx.waitUntil(
+          (async () => {
+            const [row] = await db(
+              "ht_orders?select=" + orderCols + "&id=eq." + id,
+            );
+            if (row) await notice(env, row, origin);
+          })().catch(() => console.warn("Access email unavailable")),
+        ),
+      );
     if (req.method === "GET") {
       const preview = new URL(req.url).searchParams.get("preview");
       if (preview !== null) {
@@ -141,7 +153,7 @@ export async function commerce(req, env, ctx) {
     const record = async (area) => {
       if (!admin) await checkMember(db, authorization, user.id, area);
     };
-    if (Number(req.headers.get("content-length")) > (admin ? 8800000 : 5000))
+    if (Number(req.headers.get("content-length")) > (admin ? 8800000 : 1450000))
       return bad(413);
     const d = await req.json().catch(() => null);
     if (!d || typeof d !== "object") return bad();
@@ -171,6 +183,30 @@ export async function commerce(req, env, ctx) {
           console.warn("Order email unavailable"),
         ),
       );
+    if (a === "uploadReceipt" && uuid(id)) {
+      if (
+        typeof d.picture !== "string" ||
+        d.picture.length > 1400000 ||
+        !/^\/9j\/[a-zA-Z0-9+/]+={0,2}$/.test(d.picture) ||
+        d.picture.length % 4
+      )
+        return bad();
+      const bytes = atob(d.picture);
+      if (!bytes.endsWith("\xff\xd9")) return bad();
+      return (await db("rpc/ht16_upload", {
+        oid: id,
+        uid: user.id,
+        picture: d.picture,
+      }))
+        ? json({ ok: true })
+        : bad(403);
+    }
+    if (a === "paymentStatus" && uuid(id)) {
+      const [o] = await db(
+        "ht_orders?select=state&id=eq." + id + "&buyer=eq." + user.id,
+      );
+      return o ? json(o) : bad(403);
+    }
     if (a === "mine")
       return json({
         email: user.email,
@@ -204,6 +240,10 @@ export async function commerce(req, env, ctx) {
         promo,
         expected: a === "quote" ? null : d.expected,
       });
+      if (a === "quote" && q.amount > 0) {
+        const [checkout] = await db("ht_checkout?id=eq.1");
+        return json({ ...q, qr: !!checkout.bank });
+      }
       if (q.error || q.existing || a === "quote") return json(q);
       const [row] = await db(
         "ht_orders?select=" + orderCols + "&id=eq." + q.id,
@@ -319,6 +359,10 @@ export async function commerce(req, env, ctx) {
       });
       return json({ ok: true });
     }
+    if (a === "receipt" && uuid(id)) {
+      const [r] = await db("ht16_receipts?order_id=eq." + id);
+      return r ? json({ image: r.image }) : bad(404);
+    }
     if (a === "manager") {
       const offset =
         Number.isSafeInteger(d.offset) && d.offset >= 0 ? d.offset : 0;
@@ -329,6 +373,17 @@ export async function commerce(req, env, ctx) {
           offset,
       );
       return json({
+        bank: (await db("ht_checkout?id=eq.1"))[0].bank,
+        sepay: enabled(env)
+          ? {
+              account: env.SEPAY_ACCOUNT,
+              bin: env.SEPAY_BIN,
+              gateway: env.SEPAY_GATEWAY,
+            }
+          : null,
+        reviews: await db(
+          "ht16_events?result=eq.review&order=seen_at.desc&limit=10",
+        ),
         stats: await db("rpc/ht15_metrics", {}),
         promos: await db("ht15_promos?order=created_at.desc"),
         orders: orders.slice(0, 50),
@@ -342,9 +397,19 @@ export async function commerce(req, env, ctx) {
       typeof d.instructions === "string" &&
       d.instructions.length <= 1500
     ) {
+      const bank = d.bank;
+      if (
+        bank &&
+        (!str(bank.name, 60) ||
+          !str(bank.holder, 100) ||
+          !/^\d{6}$/.test(bank.bin) ||
+          !/^\d{4,19}$/.test(bank.account) ||
+          !d.instructions.trim())
+      )
+        return bad();
       await db(
         "ht_checkout?id=eq.1",
-        { instructions: d.instructions.trim() },
+        { instructions: d.instructions.trim(), bank },
         "PATCH",
       );
       return json({ ok: true });

@@ -72,8 +72,8 @@ function sales() {
                 "Record changed. Refresh first.",
               )
             : t(
-                "Kiểm tra phiên đăng nhập, nội dung và SQL V15.",
-                "Check login, data and migration V15.",
+                "Kiểm tra phiên đăng nhập, nội dung và SQL V16.",
+                "Check login, data and migration V16.",
               ),
       );
     if (data.action === "preview") {
@@ -97,8 +97,8 @@ function sales() {
       state.orders
         .map(
           (o) =>
-            '<div class="entry"><div><b>HTQC-' +
-            o.id.slice(0, 8).toUpperCase() +
+            '<div class="entry"><div><b>' +
+            (o.payment_ref || "HTQC-" + o.id.slice(0, 8).toUpperCase()) +
             " · " +
             esc(o.title) +
             "</b><p>" +
@@ -112,7 +112,11 @@ function sales() {
             (o.category === "Academy"
               ? " · " + o.completed + t(" bài đã học", " lessons completed")
               : "") +
+            (o.sepay_id ? " · SePay #" + esc(o.sepay_id) : "") +
             "</small></div>" +
+            (o.receipt_at
+              ? B("receipt:" + o.id, t("Xem biên lai", "View receipt"))
+              : "") +
             (o.state === "pending"
               ? B(
                   "active:" + o.id,
@@ -164,6 +168,51 @@ function sales() {
         .join("") +
       '</div><div id="editor"></div>';
     marketAdmin(root, state, api, load);
+    const payForm = root.querySelector("#payment"),
+      bank = state.bank || {};
+    const matches =
+      state.sepay &&
+      state.sepay.account === bank.account &&
+      state.sepay.bin === bank.bin;
+    payForm.insertAdjacentHTML(
+      "afterbegin",
+      `<p><b>${matches ? "SePay · " + esc(state.sepay.gateway) + " · " + t("Đã cấu hình", "Configured") : t("Xác nhận thủ công", "Manual confirmation")}</b></p>
+ <label><input type="checkbox" name="qr" ${state.bank ? "checked" : ""}> ${t("Tạo VietQR cho đơn mới", "Enable VietQR for new orders")}</label>
+ <fieldset style="min-width:0;border:1px solid #cde0e6;padding:16px;border-radius:12px"><legend>VietQR</legend>
+ ${[
+   ["name", t("Ngân hàng", "Bank"), "Techcombank"],
+   ["bin", "BIN · 6 " + t("chữ số", "digits"), "970407"],
+   ["account", t("Số tài khoản", "Account number"), ""],
+   ["holder", t("Chủ tài khoản", "Account holder"), ""],
+ ]
+   .map(
+     ([k, label, h]) =>
+       "<label>" +
+       label +
+       '<input required name="bank_' +
+       k +
+       '" placeholder="' +
+       h +
+       '" value="' +
+       esc(bank[k] || "") +
+       '" ' +
+       (k === "bin"
+         ? 'pattern="[0-9]{6}"'
+         : k === "account"
+           ? 'pattern="[0-9]{4,19}"'
+           : 'maxlength="' + (k === "name" ? 60 : 100) + '"') +
+       "></label>",
+   )
+   .join("")}
+ <small>${t("Kiểm tra BIN, số tài khoản và tên người nhận trước khi mở bán. Đơn cũ giữ thông tin đã lưu.", "Verify the BIN, account and beneficiary before selling. Existing structured orders retain their saved destination.")}</small></fieldset>
+ ${state.reviews?.length ? "<details><summary>SePay · " + t("10 giao dịch gần nhất cần đối chiếu", "Latest 10 unmatched transfers") + "</summary>" + state.reviews.map((x) => "<p>#" + esc(x.transaction_id) + " · " + esc(x.ref || "—") + " · " + currency(x.amount) + " · " + stamp(x.seen_at) + "</p>").join("") + "</details>" : ""}`,
+    );
+    const toggle = payForm.elements.qr;
+    toggle.onchange = () => {
+      payForm.querySelector("fieldset").disabled = !toggle.checked;
+      payForm.elements.instructions.required = toggle.checked;
+    };
+    toggle.onchange();
   }
   function lesson(l = {}) {
     return (
@@ -305,6 +354,23 @@ function sales() {
     const [a, id] = b.dataset.sale.split(":");
     b.disabled = true;
     try {
+      if (a === "receipt") {
+        const r = await api({ action: a, id }),
+          modal = document.createElement("dialog");
+        modal.innerHTML =
+          '<button type="button">×</button><p>' +
+          t(
+            "Đối chiếu tài khoản ngân hàng trước khi cấp quyền.",
+            "Verify the bank transaction before granting access.",
+          ) +
+          '</p><img alt="Receipt" style="width:100%">';
+        modal.querySelector("img").src = "data:image/jpeg;base64," + r.image;
+        modal.querySelector("button").onclick = () => modal.close();
+        modal.onclose = () => modal.remove();
+        document.body.append(modal);
+        modal.showModal();
+        return;
+      }
       if (a === "preview") return await api({ action: a, id });
       if (a === "new" || a === "edit")
         return edit(state.items.find((p) => p.id === id));
@@ -326,8 +392,8 @@ function sales() {
               o.email +
               " · " +
               currency(o.amount) +
-              " · HTQC-" +
-              id.slice(0, 8).toUpperCase() +
+              " · " +
+              (o.payment_ref || "HTQC-" + id.slice(0, 8).toUpperCase()) +
               "?",
           )
         )
@@ -350,7 +416,18 @@ function sales() {
     try {
       const d = Object.fromEntries(new FormData(f));
       if (f.id === "payment")
-        await api({ action: "payment", instructions: d.instructions });
+        await api({
+          action: "payment",
+          instructions: d.instructions,
+          bank: d.qr
+            ? {
+                name: d.bank_name.trim(),
+                bin: d.bank_bin,
+                account: d.bank_account,
+                holder: d.bank_holder.trim(),
+              }
+            : null,
+        });
       else {
         const p = state.items.find((x) => x.id === f.dataset.id);
         d.category = f.elements.category.value;
